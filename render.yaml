@@ -1,0 +1,5 @@
+services:
+  - type: web
+    name: nocna-straza
+    runtime: static
+    staticPublishPath: .
