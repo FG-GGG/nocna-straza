@@ -10,9 +10,9 @@ const srv=http.createServer((req,res)=>{
   fs.readFile(path.join(__dirname,u),(e,b)=>{if(e){res.statusCode=404;res.end('not found');return;}
     res.setHeader('Content-Type',MIME[path.extname(u)]||'application/octet-stream');res.setHeader('Cache-Control','no-cache');res.end(b);});
 });
-const wss=new WebSocketServer({server:srv,maxPayload:MAXMSG});
+const wss=new WebSocketServer({server:srv,maxPayload:MAXMSG,perMessageDeflate:false});
 const groups=new Map(); // name -> Map(peer -> {ws,presence})
-const send=(ws,o)=>{if(ws.readyState===1)ws.send(JSON.stringify(o));};
+const send=(ws,o)=>{if(ws.readyState===1)ws.send(typeof o==='string'?o:JSON.stringify(o));};
 const okName=n=>typeof n==='string'&&/^[a-z0-9-]{1,24}$/.test(n);
 function leave(ws,g){const m=groups.get(g);if(!m||!ws.groups.has(g))return;ws.groups.delete(g);m.delete(ws.id);
   for(const [,v] of m)send(v.ws,{t:'left',g,peer:ws.id});if(!m.size)groups.delete(g);}
@@ -35,8 +35,8 @@ wss.on('connection',ws=>{
     }else if(m.t==='leave')leave(ws,m.g);
     else{
       const G=groups.get(m.g);if(!G||!G.has(ws.id))return;
-      if(m.t==='pres'){G.get(ws.id).presence=m.p;for(const [id,v] of G)if(id!==ws.id)send(v.ws,{t:'pres',g:m.g,peer:ws.id,p:m.p});}
-      else if(m.t==='emit'&&typeof m.topic==='string'&&m.topic.length<24)for(const [id,v] of G)if(id!==ws.id)send(v.ws,{t:'msg',g:m.g,peer:ws.id,topic:m.topic,data:m.data});
+      if(m.t==='pres'){G.get(ws.id).presence=m.p;const out=JSON.stringify({t:'pres',g:m.g,peer:ws.id,p:m.p});for(const [id,v] of G)if(id!==ws.id)send(v.ws,out);}
+      else if(m.t==='emit'&&typeof m.topic==='string'&&m.topic.length<24){const out=JSON.stringify({t:'msg',g:m.g,peer:ws.id,topic:m.topic,data:m.data});for(const [id,v] of G)if(id!==ws.id)send(v.ws,out);}
     }
   });
   ws.on('close',()=>{for(const g of [...ws.groups])leave(ws,g);});
