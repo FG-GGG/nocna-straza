@@ -1,14 +1,15 @@
 # Noćna straža
 
-Co-op horde-survival igra na Trgu bana Jelačića u Zagrebu. Jedna HTML datoteka (`index.html`), bez build koraka.
+Co-op horde-survival na Trgu bana Jelačića (Zagreb). Statična igra + mali Node poslužitelj koji spaja igrače u sobe (WebSocket).
 
-## Pokretanje lokalno
-Otvori `index.html` u pregledniku ili `python3 -m http.server`.
+## Lokalno
+    npm install
+    npm start        # http://localhost:3000
 
-## Render (Static Site)
-New → Static Site → poveži GitHub repo. Build command: prazno. Publish directory: `.`
-(ili koristi priloženi `render.yaml`).
+## Render
+1. Pushaj ovaj folder na GitHub.
+2. Render → New → Web Service → odaberi repo (render.yaml je već podešen: build `npm install`, start `npm start`).
+3. Otvori dobiveni URL; igrači na istom URL-u vide sobe jedni drugih.
 
-## Napomena o multiplayeru
-Online sobe koriste Claude "room" mogućnost (`window.claude.use('room')`) koja postoji samo unutar Claudea.
-Izvan njega igra radi u solo načinu; za multiplayer na Renderu treba dodati vlastiti WebSocket server.
+Napomena: na besplatnom planu Render uspava servis nakon neaktivnosti, prvo otvaranje traje ~30 s.
+Poslužitelj samo prosljeđuje poruke; igru simulira domaćin sobe u svom pregledniku.
