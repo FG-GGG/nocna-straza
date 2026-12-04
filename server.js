@@ -2,11 +2,11 @@
 const http=require('http'),fs=require('fs'),path=require('path');
 const {WebSocketServer}=require('ws');
 const PORT=process.env.PORT||3000,MAXP=12,MAXMSG=262144;
-const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css','.png':'image/png','.ico':'image/x-icon','.json':'application/json'};
+const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css','.png':'image/png','.jpg':'image/jpeg','.ico':'image/x-icon','.json':'application/json'};
 const srv=http.createServer((req,res)=>{
   let u=decodeURIComponent((req.url||'/').split('?')[0]);if(u==='/')u='/index.html';
   if(u==='/healthz'){res.end('ok');return;}
-  if(!['/index.html','/multi.js'].includes(u)){res.statusCode=404;res.end('not found');return;}
+  if(!['/index.html','/multi.js','/geo-zagreb-centar.js','/imagery-zagreb-centar.js','/imagery-zagreb-centar.jpg'].includes(u)){res.statusCode=404;res.end('not found');return;}
   fs.readFile(path.join(__dirname,u),(e,b)=>{if(e){res.statusCode=404;res.end('not found');return;}
     res.setHeader('Content-Type',MIME[path.extname(u)]||'application/octet-stream');res.setHeader('Cache-Control','no-cache');res.end(b);});
 });
