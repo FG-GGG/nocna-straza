@@ -171,7 +171,8 @@ h1,h2,h3{font-family:"Unbounded","Manrope",system-ui,sans-serif;letter-spacing:-
 
 /* ported: translucent panels + level-up window */
 #pause,#tut,#over,#lvl{background:color-mix(in srgb,var(--surface) 55%,transparent)!important;}
-#pause{background:color-mix(in srgb,var(--surface) 92%,transparent)!important}
+#pause{background:color-mix(in srgb,var(--surface) 14%,transparent)!important;text-shadow:0 1px 6px rgba(0,0,0,.85)}
+#over{background:color-mix(in srgb,var(--surface) 14%,transparent)!important;text-shadow:0 1px 6px rgba(0,0,0,.85)}
 #over{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 #lvl{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);width:min(700px,calc(100% - 340px));max-height:55%;padding:10px;border-radius:18px;animation:popb .22s ease-out}
 @keyframes popb{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
@@ -305,6 +306,8 @@ h1,h2,h3{font-family:"Unbounded","Manrope",system-ui,sans-serif;letter-spacing:-
   <label class="setrow" for="volR"><span>Glasnoća</span><b id="volV">60%</b></label>
   <input type="range" id="volR" min="0" max="1" step="0.05" value="0.6">
   <label class="chk"><input type="checkbox" id="shakeC" checked> Tresenje ekrana</label>
+  <label class="chk"><input type="checkbox" id="dmgC" checked> Brojevi nanesene štete (isključi za brži rad)</label>
+  <label class="chk"><input type="checkbox" id="bloodC" checked> Krv na podu (isključi za brži rad)</label>
   <label class="chk"><input type="checkbox" id="aimC"> Ciljanje mišem (pucaj klikom prema kursoru)</label>
   <div class="row" id="setRow" hidden style="margin-top:18px"><button class="btn" id="setClose">Gotovo</button></div>
   <div class="row" id="pauseRow" style="margin-top:18px">
@@ -342,6 +345,9 @@ const CHARS=[
  {id:'jarun',name:'Stari',role:'Roštiljaš s Jaruna',weapon:'bocica',body:'#ebe7dd',legs:'#f0b79a',shoes:'#2b6cb0',tint:'#3a2a22',skin:'#f0b79a',bonus:{might:1.15},bonusText:'+15% štete, žar mu nikad ne gasne'},
  {id:'crnomerec',name:'Beskućnik',role:'Beskućnik sa Črnkasa',weapon:'smrad',body:'#5a4a38',arm:'#54442f',legs:'#3a3d44',shoes:'#6b5a46',tint:'#2e2a26',skin:'#d9a98a',bonus:{area:1.2},bonusText:'+20% dometa, smrad ga uvijek prati'},
  {id:'prehik',name:'Petardinjo',role:'Klinjo sa Prehika',weapon:'petarde',body:'#d9482b',arm:'#d9482b',legs:'#2b3a55',shoes:'#f4f4f4',tint:'#3a2a24',skin:'#e8b88f',bonus:{mhp:1.5},bonusText:'+50% zdravlja, džepovi puni petardi'},
+ {id:'gajnice',name:'Cuger',role:'Pijanac iz Gajnica',weapon:'pisanje',body:'#5b5a3a',arm:'#52513a',legs:'#3d3f4a',shoes:'#2a2420',tint:'#3a3322',skin:'#d9a07a',bonus:{},pass0:{flase:1},bonusText:'Uvijek ima Flaše: povremeno baca boce koje se razbiju'},
+ {id:'mirogoj',name:'Smrtko',role:'Utvara sa Mirogoja',weapon:'srp',body:'#0d0d12',arm:'#0d0d12',legs:'#0d0d12',shoes:'#1a1a22',tint:'#16161f',skin:'#e6e2d2',bonus:{crit:0.05},bonusText:'+5% šanse za kritični pogodak, srp je samo njegov'},
+ {id:'travno',name:'Marijana',role:'Travarica sa Travnog',weapon:'kljucanje',body:'#7a4f9a',arm:'#6a4488',legs:'#3d5a3a',shoes:'#5a3d26',tint:'#2f2a3a',skin:'#e4b894',bonus:{spd:0.9},bonusText:'-10% brzine; vrećice s koksom su jako istaknute'},
 ];
 const CH={};CHARS.forEach(c=>CH[c.id]=c);
 
@@ -381,6 +387,9 @@ const WDESC={
  smg:['Rafalna paljba u najbližeg neprijatelja.','Brža paljba.','Više štete.','Više štete.','Manje rasipanje.','Meci probijaju još jednog neprijatelja.','Brža paljba.','Puno više štete.'],
  napalm:['Baca kanistar napalma; na tlu ostaje vatreno more koje gori 3 do 5 s, a neprijatelji u njemu gore.','Veće vatreno more.','Vatra gori dulje.','Jedan kanistar više.','Jače gori.','Veće vatreno more.','Vatra gori dulje.','Jedan kanistar više i puno jače gori.'],
  vejp:['Puše gusti oblak dima u neprijatelje i odbacuje ih, bez paljenja. Neprijatelji od toga dobivaju rak.','Dulji oblak.','Više štete.','Širi oblak.','Jači udar dima.','Više štete.','Dulji i širi oblak.','Ogromna šteta: rak za sve.'],
+ kljucanje:['Ostavlja za sobom oblake dima koji rastu i blijede. Gušenje šteti neprijateljima u dimu, a nakon toga krvare. Dim jako usporava projektile. Povremeno udahne i tada ne ispušta dim. Samo Marijana ga ima.','Veći oblaci.','Gušenje jače šteti.','Dim duže ostaje.','Jače usporava projektile.','Veći oblaci i jača krvarenja.','Gušenje jače šteti.','Dugi dim, kratki udisaji i puno jača šteta.'],
+ srp:['Automatski cilja najbližeg neprijatelja i zamahne polukružnim udarcem srpa. Rane krvare. Samo Smrtko ga ima.','Veći domet.','Još jedan zamah odmah nakon prvog.','Više štete.','Brži zamasi.','Veći domet.','Više štete.','Puno više štete i brži zamasi.'],
+ pisanje:['Mlaz pišaline s dometom, ostavlja mokar trag na podu. Pogođeni neprijatelji su usporeni pola sekunde. Samo Cuger ga ima.','Veći domet.','Deblji mlaz i duže usporavanje.','Jače usporavanje i veći domet.','Više štete, širi mlaz.','Duže usporavanje i veći domet.','Više štete, širi mlaz.','Poplava: puno više štete i dugo usporavanje.'],
  maceta:['Automatski cilja najbližeg neprijatelja i zamahne polukružnim udarcem. Rane krvare.','Veći domet.','Još jedan zamah odmah nakon prvog.','Više štete.','Brži zamasi.','Veći domet.','Više štete.','Puno više štete i brži zamasi.'],
  petarde:['Baca brze male petarde na neprijatelje. Slabe su i imaju malo područje, ali ih ima puno.','Jače pucaju.','Jedna petarda više.','Više štete.','Jedna petarda više.','Brže bacanje.','Jedna petarda više.','Puno jače i brže petarde.'],
  bombe:['Baca bombe koje eksplodiraju nakon kratkog fitilja.','Veća eksplozija.','Jedna bomba više.','Više štete.','Veća eksplozija.','Više štete.','Brže bacanje.','Jedna bomba više i više štete.'],
@@ -422,7 +431,9 @@ function ws0(id,l){
   case 'smg':return{dmg:5+1.3*l+(l>=3?2:0)+(l>=4?2:0)+(l>=8?6:0),cd:[0.26,0.22,0.19,0.17,0.15,0.13,0.11,0.09][l-1],p:1+(l>=6),sp:l>=5?0.07:0.14};
   case 'napalm':return{n:1+(l>=4)+(l>=8),R:90+(l>=2?20:0)+(l>=6?25:0),dmg:6+1.4*l,bd:4+1.3*l,dur:[3,3,3.5,3.5,4,4,4.5,5][l-1],cd:[7,6.6,6.2,5.8,5.4,5,4.6,4.2][l-1]};
   case 'vejp':return{dmg:3.4+0.95*l+(l>=3?2.5:0)+(l>=5?2.5:0)+(l>=7?2.5:0)+(l>=8?5:0),R:225+(l>=2?35:0)+(l>=7?45:0),ang:l>=4?0.85:0.65,tick:[0.26,0.24,0.22,0.2,0.18,0.16,0.15,0.13][l-1],kb:70+(l>=5?25:0)};
-  case 'maceta':return{dmg:16+2.6*l+(l>=4?5:0)+(l>=6?5:0)+(l>=8?12:0),R:95+(l>=2?14:0)+(l>=6?18:0),cd:[1.05,1.0,0.95,0.9,0.78,0.72,0.66,0.55][l-1],dbl:l>=3};
+  case 'kljucanje':return{dmg:3.0+0.6*(l-1)+(l>=7?1.2:0),R:54+5*l,life:3.2+0.2*l+(l>=4?0.5:0)+(l>=8?0.6:0),em:0.2,act:4.6+0.4*l,inh:Math.max(0.9,1.8-0.1*l),pk:3+0.8*l,bd:1.4+0.35*l+(l>=6?0.8:0),bt:2.4+0.25*l};
+  case 'pisanje':return{dmg:2.8+0.7*l+(l>=3?1.2:0)+(l>=5?1.8:0)+(l>=7?1.8:0)+(l>=8?3.5:0),R:150+(l>=2?18:0)+(l>=4?18:0)+(l>=6?22:0)+(l>=8?22:0),w:12+(l>=3?4:0)+(l>=5?5:0)+(l>=7?6:0),tick:[0.32,0.3,0.28,0.26,0.24,0.22,0.2,0.18][l-1],slow:l>=4?0.2:l>=2?0.28:0.34,dur:0.5+(l>=3?0.12:0)+(l>=6?0.18:0)+(l>=8?0.25:0)};
+  case 'srp':case 'maceta':return{dmg:16+2.6*l+(l>=4?5:0)+(l>=6?5:0)+(l>=8?12:0),R:95+(l>=2?14:0)+(l>=6?18:0),cd:[1.05,1.0,0.95,0.9,0.78,0.72,0.66,0.55][l-1],dbl:l>=3};
   case 'petarde':return{n:3+(l>=3)+(l>=5)+(l>=7),dmg:9+1.6*l+(l>=4?3:0)+(l>=8?6:0),R:36+(l>=2?4:0)+(l>=5?5:0)+(l>=8?6:0),cd:[1.5,1.4,1.3,1.2,1.1,1.0,0.9,0.8][l-1]};
   case 'bombe':return{n:1+(l>=3)+(l>=8),dmg:30+4*l+(l>=4?6:0)+(l>=6?6:0)+(l>=8?14:0),R:80+(l>=2?10:0)+(l>=5?10:0),cd:[3.8,3.7,3.55,3.4,3.25,3.1,2.9,2.75][l-1]};
   case 'wc':return{R:44+(l>=2?12:0)+(l>=6?12:0),dur:5+(l>=3?2:0),dmg:3+l*0.8+(l>=4?3:0)+(l>=8?6:0),cd:l>=5?2.0:3.0,slow:l>=7?0.3:0.45};
@@ -456,6 +467,7 @@ const PASSIVES={
  trajanje:{name:'Dugo gori',icon:'🕯️',v:[6,10,14,20],desc:m=>'+'+fm(RV(PASSIVES.trajanje.v,m))+'% trajanja vatre, govana i lokvi.',apply:(p,m)=>{p.durM*=1+RV(PASSIVES.trajanje.v,m)/100}},
  krit:{name:'Kritični udarac',icon:'🎲',v:[2,3,5,7],desc:m=>'+'+fm(RV(PASSIVES.krit.v,m))+'% šanse za dvostruku štetu.',apply:(p,m)=>{p.crit+=RV(PASSIVES.krit.v,m)/100}},
  burek:{name:'Burek',icon:'🥐',v:[3,5,8,12],desc:m=>'+'+fm(RV(PASSIVES.burek.v,m))+'% šanse da dokrajčeni neprijatelj vrati 1 život.',apply:(p,m)=>{p.killHeal=Math.min(1,p.killHeal+RV(PASSIVES.burek.v,m)/100)}},
+ mehanicar:{name:'Mehaničar',icon:'🔧',v:[0.5,0.9,1.4,2],desc:m=>'+'+fm(RV(PASSIVES.mehanicar.v,m),1)+'% štete vozilima (Marica, Robotaxi). Ukupno najviše +100%.',apply:(p,m)=>{p.vehM=Math.min(100,(p.vehM||0)+RV(PASSIVES.mehanicar.v,m))}},
  presretanje:{name:'Presretanje',icon:'✴️',max:1,wg:0.12,fixRar:2,desc:()=>'Tvoji metci i rakete uništavaju neprijateljske projektile, a oružja koja pucaju gađaju i projektile u tvojoj blizini.',apply:p=>{p.intercept=1}},
  pas:{name:'Pas čuvar',icon:'🐕',max:6,wg:0.14,fixRar:1,desc:()=>'Vjerni pas ide uz tebe i grize neprijatelje oko tebe.',apply:p=>{p.dogs=(p.dogs||0)+1}},
  macak:{name:'Mačak iscjelitelj',icon:'🐈',max:1,wg:0.12,fixRar:1,desc:()=>'Mačak te svakih nekoliko sekundi liječi, a i suigrače blizu tebe.',apply:p=>{p.cat=1}},
@@ -509,12 +521,16 @@ const ET=[
  {n:'Klošar',hp:24,spd:80,r:13,dmg:10,xp:3,kb:0.9},
  {n:'Civilac',hp:18,spd:98,r:13,dmg:9,xp:3,kb:0.7,ghost:1},
  {n:'Izbacivač',hp:110,spd:50,r:25,dmg:18,xp:12,kb:0.35},
- {n:'Marica',hp:1500,spd:70,r:42,dmg:30,xp:0,kb:0.06,boss:1},
+ {n:'Marica',hp:1500,spd:70,r:42,dmg:30,xp:0,kb:0.06,boss:1,veh:1},
  {n:'Gamad',hp:4,spd:145,r:8,dmg:4,xp:1,kb:1.2,zig:1},
  {n:'Policajac',hp:30,spd:78,r:13,dmg:9,xp:5,kb:0.8,ranged:1},
  {n:'Huligan',hp:75,spd:88,r:18,dmg:16,xp:8,kb:0.5,charge:1},
  {n:'Specijalac',hp:45,spd:92,r:15,dmg:12,xp:6,kb:0.6,ghost:1},
- {n:'Ministar',hp:4500,spd:50,r:58,dmg:30,xp:0,kb:0.04,boss:1,bags:1},
+ {n:'Ministar',hp:4500,spd:50,r:62,dmg:30,xp:0,kb:0.04,boss:1,bags:1},
+ {n:'Robotaxi',hp:2800,spd:70,r:40,dmg:26,xp:0,kb:0.05,boss:1,robo:1,veh:1},
+ {n:'Birokracija',hp:3200,spd:36,r:78,dmg:24,xp:0,kb:0.04,boss:1,paper:1},
+ {n:'Službenica',hp:1300,spd:48,r:54,dmg:20,xp:30,kb:0.06,boss:1,paper:1,kid:1},
+ {n:'Službenica',hp:550,spd:64,r:38,dmg:16,xp:18,kb:0.1,boss:1,paper:1,kid:1},
 ];
 const MAXE=260;
 const hpMul=(t,np)=>{const m=t/60;return(1+m*0.42)*Math.pow(1.075,m)*(1+0.3*(np-1))*1.04;};
@@ -527,7 +543,7 @@ function hash(x,y){let h=(Math.imul(x,374761393)+Math.imul(y,668265263))|0;h=Mat
 /* ---------------- state ---------------- */
 let screen='menu';
 let nick=(store.get('ns-nick')||'').slice(0,16);
-const NS_LOCK={crnomerec:1500,prehik:30000};function lockTxt(id){return id==='prehik'?('🔒 30 000 pobijenih ('+_tkGet()+')'):'🔒 Preživi rundu od 25 min';}function charOpen(id){try{return !NS_LOCK[id]||store.get('ns-unl-'+id)==='1';}catch(e){return !NS_LOCK[id];}}
+const NS_LOCK={crnomerec:1500,prehik:30000,gajnice:15,mirogoj:1,travno:50};function lockTxt(id){return id==='prehik'?('🔒 30 000 pobijenih ('+_tkGet()+')'):'🔒 Preživi rundu od 25 min';}function charOpen(id){try{return !NS_LOCK[id]||store.get('ns-unl-'+id)==='1';}catch(e){return !NS_LOCK[id];}}
 let charId=(CH[store.get('ns-char')]&&charOpen(store.get('ns-char')))?store.get('ns-char'):'tresnjevka';
 let room=null,gr=null,grSubs=[],roomCode=null,roomTitle='',solo=false;
 let isHost=false,myPeer=null,hostPeer=null,noHostSince=0,joinAt=0;
@@ -547,7 +563,7 @@ const DCH=768,DSC=0.75,DPX=Math.round(DCH*DSC),DECAL=new Map();
 function decalCtx(cx,cy,mk){const k=cx+','+cy;let c=DECAL.get(k);if(!c){if(!mk)return null;if(DECAL.size>=48){const o=DECAL.keys().next().value;DECAL.delete(o);}const cv=document.createElement('canvas');cv.width=cv.height=DPX;c={cv,g:cv.getContext('2d'),cx,cy};DECAL.set(k,c);}return c;}
 function decalDraw(wx,wy,fn){const cx=Math.floor(wx/DCH),cy=Math.floor(wy/DCH);const c=decalCtx(cx,cy,true);if(!c)return;c.g.save();c.g.scale(DSC,DSC);c.g.translate(-cx*DCH,-cy*DCH);fn(c.g);c.g.restore();}
 function bakeBlood(b){decalDraw(b.x,b.y,g=>{g.globalAlpha=0.72;g.fillStyle=b.c;g.beginPath();g.ellipse(b.x,b.y,b.r,b.r*0.7,rnd(-0.5,0.5),0,TAU);g.fill();});}
-const blood={length:0,push(...a){for(const b of a)bakeBlood(b);}};
+const blood={length:0,push(...a){if(!_bloodOn)return;for(const b of a)bakeBlood(b);}};
 function bloodClear(){DECAL.clear();if(typeof SCORCH!=='undefined')SCORCH.length=0;}
 function bakeTomb(x,y){decalDraw(x,y,g=>{g.fillStyle='rgba(0,0,0,.32)';g.beginPath();g.ellipse(x+3,y+11,15,5,0,0,TAU);g.fill();g.fillStyle='#2f3a2a';g.beginPath();g.ellipse(x,y+10,13,4.5,0,0,TAU);g.fill();g.fillStyle='#8c8f98';g.beginPath();g.moveTo(x-9,y+9);g.lineTo(x-9,y-9);g.arc(x,y-9,9,Math.PI,0);g.lineTo(x+9,y+9);g.closePath();g.fill();g.fillStyle='#a7aab3';g.beginPath();g.moveTo(x-9,y+9);g.lineTo(x-9,y-9);g.arc(x,y-9,9,Math.PI,0);g.lineTo(x-5,y-9);g.lineTo(x-5,y+9);g.closePath();g.fill();g.strokeStyle='#5a5d66';g.lineWidth=2;g.beginPath();g.moveTo(x,y-14);g.lineTo(x,y-1);g.moveTo(x-4.5,y-10);g.lineTo(x+4.5,y-10);g.stroke();g.fillStyle='#c9a9b8';g.beginPath();g.arc(x-12,y+9,2,0,TAU);g.fill();g.fillStyle='#d9c36a';g.beginPath();g.arc(x+12,y+10,2,0,TAU);g.fill();});}
 let shake=0,shakeOn=store.get('ns-shake')!=='0';const eprojs=[];function addShake(v){if(!shakeOn)return;shake=Math.min(12,Math.max(shake,v)+v*0.12);}
@@ -882,7 +898,8 @@ function drawCar(c){carLights.push(c);X.save();X.translate(c.x,c.y);X.rotate(c.a
  X.restore();X.globalAlpha=1;glow(c.x+Math.cos(c.ang)*(CARL/2+30),c.y+Math.sin(c.ang)*(CARL/2+30),46,'rgba(255,240,190,.22)');}
 
 function _pedZones(){if(window._PZ)return window._PZ;window._PZ=[];for(const q of GEO.roads){if(isPassage(q))continue;if(q.t==='pedestrian')window._PZ.push({p:q.p,h:(q.w?q.w*10:PATHW.pedestrian)/2});else if(ROADW[q.t]&&q.t!=='service'&&q.t!=='track')window._PZ.push({p:q.p,h:roadDims(q)[0]/2});}return window._PZ;}
-function _inPed(x,y,m){for(const z of _pedZones()){const p=z.p;for(let i=2;i<p.length;i+=2){if(distSegPt(x,y,p[i-2],p[i-1],p[i],p[i+1])<z.h+m)return true;}}return false;}
+var _PG=null;function _pedGrid(){if(_PG)return _PG;const C=400,M=60,g=new Map();for(const z of _pedZones()){const p=z.p,e=z.h+M;for(let i=2;i<p.length;i+=2){const ax=p[i-2],ay=p[i-1],bx=p[i],by=p[i+1],x0=Math.floor((Math.min(ax,bx)-e)/C),x1=Math.floor((Math.max(ax,bx)+e)/C),y0=Math.floor((Math.min(ay,by)-e)/C),y1=Math.floor((Math.max(ay,by)+e)/C);for(let gx=x0;gx<=x1;gx++)for(let gy=y0;gy<=y1;gy++){const k=gx*100003+gy;let a=g.get(k);if(!a){a=[];g.set(k,a);}a.push(ax,ay,bx,by,z.h);}}}return _PG={C,g};}
+function _inPed(x,y,m){if(m>60){for(const z of _pedZones()){const p=z.p;for(let i=2;i<p.length;i+=2){if(distSegPt(x,y,p[i-2],p[i-1],p[i],p[i+1])<z.h+m)return true;}}return false;}const G=_pedGrid(),a=G.g.get(Math.floor(x/G.C)*100003+Math.floor(y/G.C));if(!a)return false;for(let i=0;i<a.length;i+=5)if(distSegPt(x,y,a[i],a[i+1],a[i+2],a[i+3])<a[i+4]+m)return true;return false;}
 // side lanes, service roads and footways that start on a carriageway or a paved street are drawn only from its edge, so no dark stubs/pills lie on the paving
 function _trimPed(p,m){const n=p.length,fine=[];
  for(let i=2;i<n;i+=2){const ax=p[i-2],ay=p[i-1],bx=p[i],by=p[i+1],l=Math.hypot(bx-ax,by-ay),k=Math.max(1,Math.ceil(l/6));for(let s=0;s<k;s++)fine.push([ax+(bx-ax)*s/k,ay+(by-ay)*s/k]);}fine.push([p[n-2],p[n-1]]);
@@ -2508,6 +2525,45 @@ function drawHero(c,x,y,t,moving,face,s,alpha,lampSh){
    X.save();X.translate(12.4,3.4);X.rotate(-0.5);rr(-1.9,-7,3.8,8.6,0.8,'#e23a2c');X.fillStyle='#ffd23f';X.fillRect(-1.9,-4,3.8,1.4);X.fillStyle='#fff';X.fillRect(-1.9,-2.2,3.8,0.5);
    line(0,-7,1.2,-9.4,'#3a2a1a',0.55);{const fl=0.6+0.4*Math.sin(t*40);dot(1.4,-9.8,1.5*fl+0.6,'#ffd36a');dot(1.4,-9.8,0.8,'#fff');X.strokeStyle='rgba(255,200,80,.9)';X.lineWidth=0.4;for(let i=0;i<5;i++){const an=t*12+i*1.26;X.beginPath();X.moveTo(1.4,-9.8);X.lineTo(1.4+Math.cos(an)*2.6,-9.8+Math.sin(an)*2.6);X.stroke();}}
    X.restore();hand(9.6,2.8);break;}
+  case 'gajnice': { // Cuger, pijanac iz Gajnica: izlizana jakna, siva kapa, crveni nos, neobrijan, boca u ruci
+   line(-1,-4,-1.4,8,'rgba(0,0,0,.28)',0.6);line(-5,-4,-1.4,2,'rgba(0,0,0,.25)',0.6);line(2.6,-4,-0.4,2,'rgba(0,0,0,.2)',0.6);
+   for(let i=0;i<3;i++)dot(-0.5,0.2+i*2.6,0.5,'#262614');
+   X.fillStyle='rgba(120,85,30,.38)';X.beginPath();X.ellipse(-4,4.8,2.1,1.4,0.3,0,TAU);X.fill();X.beginPath();X.ellipse(4.6,-0.4,1.3,0.9,0,0,TAU);X.fill();
+   X.fillStyle='#9a9a98';X.fillRect(-6.9,-12.4,2.3,3.4);
+   eyes('#4a3a2a');X.fillStyle='#d49a74';X.fillRect(1.0,-11.9,5.9,1.2);line(1,-11.3,3.6,-11.3,'rgba(0,0,0,.35)',0.35);line(4.1,-11.3,6.6,-11.3,'rgba(0,0,0,.35)',0.35);
+   line(1.4,-9,3.4,-8.8,'rgba(120,60,60,.4)',0.4);brow('#6a6a66',0.45);
+   dot(2.2,-7.2,1.9,'rgba(215,60,60,.4)');dot(7.1,-8.5,1.55,'#c9453a');dot(6.7,-8.9,0.5,'rgba(255,200,190,.6)');
+   for(let i=0;i<9;i++)dot(1.2+(i%5)*1.25,-6.2+((i*7)%3)*0.7,0.28,'rgba(55,48,40,.6)');
+   mouth(0,'#6a2f2a','smirk');
+   X.fillStyle='#6f737c';X.beginPath();X.arc(0,-13.2,7.3,Math.PI*1.02,TAU*0.996);X.fill();X.fillStyle='#585c64';X.fillRect(1.2,-14.2,8.4,1.5);X.fillStyle='rgba(255,255,255,.14)';X.beginPath();X.ellipse(-2.6,-17,2.4,0.8,-0.3,0,TAU);X.fill();
+   rr(10.2,-0.4,3,8.4,0.9,'#6b3f1a');rr(11,-5,1.4,5,0.5,'#6b3f1a');dot(11.7,-5.4,0.85,'#d6b04a');rr(10.4,2.4,2.6,2.8,0.3,'#e8dcb8');line(10.6,0.6,10.6,6.8,'rgba(255,255,255,.3)',0.4);
+   hand(9.4,3);break;}
+  case 'mirogoj': { // Smrtko, utvara sa Mirogoja: crni ogrtač s kapuljačom, lubanja, crvene oči, srp
+   X.fillStyle='#0b0b11';X.beginPath();X.moveTo(-9.6,-4);X.lineTo(9.6,-4);X.lineTo(11,16);X.lineTo(8,13.6);X.lineTo(5,16.6);X.lineTo(2,13.8);X.lineTo(-1,16.6);X.lineTo(-4,13.8);X.lineTo(-7,16.4);X.lineTo(-11,16);X.closePath();X.fill();
+   line(-3,2,-4.8,14,'rgba(255,255,255,.07)',0.7);line(3,2,4.6,14,'rgba(255,255,255,.05)',0.7);line(-8.8,5.4,8.8,5.4,'#3a3330',1.1);
+   X.fillStyle='#0b0b11';X.beginPath();X.arc(0,-10.2,8,0,TAU);X.fill();X.beginPath();X.moveTo(-6.6,-14);X.lineTo(-1.4,-21.4);X.lineTo(5.4,-14.4);X.closePath();X.fill();
+   X.strokeStyle='rgba(255,255,255,.12)';X.lineWidth=0.5;X.beginPath();X.arc(0,-10.2,8,Math.PI*1.1,Math.PI*1.9);X.stroke();
+   X.fillStyle='#040407';X.beginPath();X.ellipse(3.4,-9.6,4.6,5.2,0,0,TAU);X.fill();
+   dot(3.9,-10.4,3.3,'#ebe7d8');rr(2.4,-8.4,3.4,2.4,0.9,'#e0dccd');
+   dot(2.9,-10.6,1.7,'rgba(255,40,40,.28)');dot(5.3,-10.6,1.7,'rgba(255,40,40,.28)');
+   X.fillStyle='#050508';X.beginPath();X.ellipse(2.9,-10.6,0.95,1.2,0,0,TAU);X.ellipse(5.3,-10.6,0.95,1.2,0,0,TAU);X.fill();dot(2.9,-10.6,0.4,'#ff3a3a');dot(5.3,-10.6,0.4,'#ff3a3a');
+   X.fillStyle='#050508';X.beginPath();X.moveTo(4.1,-9.3);X.lineTo(3.5,-8.2);X.lineTo(4.7,-8.2);X.closePath();X.fill();
+   X.strokeStyle='#8a867a';X.lineWidth=0.3;for(let i=0;i<4;i++){X.beginPath();X.moveTo(2.7+i*0.8,-7.4);X.lineTo(2.7+i*0.8,-6.3);X.stroke();}
+   line(10.2,15,10.4,-14,'#4a3a2a',1.3);
+   X.fillStyle='#bfc7d2';X.beginPath();X.moveTo(10.2,-13.6);X.quadraticCurveTo(12,-21,20,-19.4);X.quadraticCurveTo(14.4,-18.2,12.8,-12.8);X.closePath();X.fill();X.strokeStyle='rgba(255,255,255,.8)';X.lineWidth=0.5;X.beginPath();X.moveTo(11,-15);X.quadraticCurveTo(12.6,-19.8,18.4,-19);X.stroke();
+   hand(9,3.2);break;}
+  case 'travno': { // Marijana, travarica sa Travnog: hipi/alt, tie-dye pončo, dredovi, traka, okrugle naočale, lula
+   X.fillStyle='#6b3d1c';for(let i=0;i<5;i++){X.beginPath();X.moveTo(-6.2,-12+i*1.8);X.quadraticCurveTo(-11+Math.sin(i*2)*1.2,-6+i*2.4,-9.6+i*0.4,3+i*1.4);X.lineTo(-8,3.6+i*1.4);X.quadraticCurveTo(-7.6,-4,-5.4,-11+i*1.8);X.closePath();X.fill();}
+   const tc=['#e0457b','#f2b630','#3fa7d6','#6bbf4a'];for(let i=0;i<4;i++){X.fillStyle=tc[i];X.beginPath();X.moveTo(-9,-3+i*1.4);X.lineTo(9,-3+i*1.4);X.lineTo(9,-1.6+i*1.4);X.lineTo(-9,-1.6+i*1.4);X.closePath();X.fill();}
+   dot(0,1.4,2.4,'rgba(255,255,255,.35)');dot(-4,4,1.2,'rgba(255,255,255,.3)');dot(4.4,5,1.2,'rgba(255,255,255,.3)');
+   eyes('#2c3a1f');
+   X.strokeStyle='#d6a83a';X.lineWidth=0.7;X.beginPath();X.arc(2.8,-10,1.9,0,TAU);X.stroke();X.beginPath();X.arc(6.2,-10,1.9,0,TAU);X.stroke();line(4.7,-10,4.3,-10,'#d6a83a',0.5);
+   X.fillStyle='rgba(255,170,60,.25)';X.beginPath();X.arc(2.8,-10,1.8,0,TAU);X.arc(6.2,-10,1.8,0,TAU);X.fill();
+   mouth(0,'#8a3f3a','smirk');
+   X.fillStyle='#3f9a3a';X.fillRect(-7.2,-14.2,15,2.2);dot(-1,-13.1,1.1,'#f2b630');dot(2.8,-13.1,1.1,'#e0457b');dot(6.6,-13.1,1.1,'#3fa7d6');
+   dot(-6,-14.4,1.3,'#f6f0d0');dot(-6,-14.4,0.5,'#d9a020');
+   line(9,2.4,13,0.2,'#4a2c18',1);X.fillStyle='#3a2414';X.beginPath();X.arc(13.5,-0.6,1.7,0,TAU);X.fill();dot(13.5,-1.2,0.9,'#ff7a2a');
+   hand(8.4,3);break;}
  }
  X.restore();
 }
@@ -3425,6 +3481,8 @@ let _COUR=null;
 function _say(i){if(!me)return;me.sayI=i;me.sayT=3.2;me.sayN=(me.sayN||0)+1;}
 // ---- per-frame logika (poziva se iz update-a)
 function updExtras(dt){
+ try{_carBoss(dt);}catch(e){console.error('carBoss',e);}
+ try{_peeUpdate(dt);_updFlase(dt);_smkUpdate(dt);_arrTick(dt);}catch(e){console.error('pee',e);}
  if(!me||me.dead||screen!=='playing'){_COUR=null;return;}
  try{_lcUpdate(dt);updSweepers(dt);_updCrow(dt);}catch(e){console.error('ext',e);}
  if(me.pass&&me.pass.dostavljac){
@@ -3518,7 +3576,7 @@ function drawKontrolaWorld(t){
  if(me&&me.kt>0&&!me.dead)_kEff(me.x,me.y,t,Math.min(1,me.kt/0.4));
  try{for(const r of inGameRemotes()){if(r.kt&&!r.d&&r.init)_kEff(r.x,r.y,t,1);}}catch(e){}}
 function drawKontrolaScreen(t){
- try{_siteArrow(t);}catch(e){}
+
  if(!me||!(me.kt>0)||me.dead)return;const k=Math.min(1,me.kt/0.35,(3-me.kt)/0.15+0.2),pu=0.6+0.4*Math.sin(t*10);
  X.fillStyle='rgba(60,120,255,'+(0.07*k)+')';X.fillRect(0,0,W,H);
  const g=X.createRadialGradient(W/2,H/2,Math.min(W,H)*0.28,W/2,H/2,Math.max(W,H)*0.72);g.addColorStop(0,'rgba(60,130,255,0)');g.addColorStop(1,'rgba(60,130,255,'+(0.55*k*pu)+')');X.fillStyle=g;X.fillRect(0,0,W,H);
@@ -3731,7 +3789,7 @@ function _lcDraw(t){
   X.strokeStyle='rgba(170,175,185,.85)';X.lineWidth=2;X.beginPath();X.moveTo(-40,-14);X.lineTo(-24,2);X.moveTo(40,-14);X.lineTo(24,2);X.stroke();}
  X.restore();
  X.font='700 13px "Manrope",sans-serif';X.textAlign='center';X.fillStyle='rgba(255,236,200,.92)';X.lineWidth=3;X.strokeStyle='rgba(8,10,18,.8)';
- const lab=op?'Otključano!':('Mega legendarni sanduk '+Math.round(_LC.ch*100)+'%'+(_LC.cnt?'  ('+_LC.cnt+')':''));X.strokeText(lab,x,y-LC_R-8);X.fillText(lab,x,y-LC_R-8);}
+ const lab=op?(_LC.got?'Pokupljeno':'Uzmi nagradu! ('+Math.max(0,Math.round(_LC.open+LC_STAY-G.t))+' s)'):('Mega legendarni sanduk '+Math.round(_LC.ch*100)+'%'+(_LC.cnt?'  ('+_LC.cnt+')':''));X.strokeText(lab,x,y-LC_R-8);X.fillText(lab,x,y-LC_R-8);}
 function _lcMini(toM){if(!_LC||_LC.open)return;const q=toM(_LC.x,_LC.y),t=performance.now()/1000,pu=0.5+0.5*Math.sin(t*4);
  X.save();X.strokeStyle='rgba(255,120,230,'+(0.9-0.5*pu)+')';X.lineWidth=2;X.beginPath();X.arc(q[0],q[1],5+7*pu,0,TAU);X.stroke();X.fillStyle='#ffd34a';X.strokeStyle='#7a1d9e';X.lineWidth=1.5;X.beginPath();X.arc(q[0],q[1],4.5,0,TAU);X.fill();X.stroke();X.restore();}
 function _siteArrow(t){
@@ -3895,9 +3953,9 @@ function _wuVejp(o,w,dt){const s=ws('vejp',w.lvl);const R=s.R*o.areaM,a=aimAt(o,
  if(parts.length<400)for(let i=0;i<2;i++){const b=a+(Math.random()-0.5)*s.ang,sp=(R/0.7)*rnd(0.7,1.0);parts.push({nd:1,x:o.x+Math.cos(a)*14,y:o.y+Math.sin(a)*14,vx:Math.cos(b)*sp,vy:Math.sin(b)*sp,life:0.7,max:0.7,c:Math.random()<0.65?'rgba(235,235,245,.5)':'rgba(190,170,230,.45)',r:rnd(6,13)});}
  w.t-=dt;if(w.t>0)return;w.t=s.tick*o.cdM;
  forEnemiesIn(o.x,o.y,R+30,e=>{const dx=e.x-o.x,dy=e.y-o.y,d=Math.hypot(dx,dy);if(d>R+ET[e.type].r)return;let da=Math.atan2(dy,dx)-a;da=Math.atan2(Math.sin(da),Math.cos(da));if(Math.abs(da)<s.ang/2+0.15)hitEnemy(e,s.dmg,o,dx,dy,s.kb);});}
-function _wuMaceta(o,w,dt){
- const s=ws('maceta',w.lvl),R=s.R*o.areaM;
- const slash=(a,dir)=>{fxs.push({k:'mach',o,a,R,dir,life:0.26,max:0.26});if(o.local)SFX.play('throw');
+function _wuMaceta(o,w,dt,wid){
+ const s=ws(wid||'maceta',w.lvl),R=s.R*o.areaM;
+ const slash=(a,dir)=>{fxs.push({k:'mach',o,a,R,dir,sk:wid==='srp'?1:0,life:0.26,max:0.26});if(o.local)SFX.play('throw');
   forEnemiesIn(o.x,o.y,R+30,e=>{const dx=e.x-o.x,dy=e.y-o.y,d=Math.hypot(dx,dy);if(d>R+ET[e.type].r)return;let da=Math.atan2(dy,dx)-a;da=Math.atan2(Math.sin(da),Math.cos(da));if(Math.abs(da)<Math.PI/2+0.05||d<24){hitEnemy(e,s.dmg,o,dx,dy,110);if(o.local&&!e.dying&&enemies.has(e.id)&&typeof addDot==='function')addDot(e,'bleed',Math.max(2,s.dmg*0.22),2200,o,0);}});};
  if(w.q2>0){w.q2-=dt;if(w.q2<=0){slash(w.qa,-1);}}
  w.t-=dt;if(w.t>0)return;
@@ -3910,9 +3968,10 @@ function _drawMach(f,a){const o=f.o,p=1-a,dir=f.dir||1,a0=f.a-dir*Math.PI/2,cur=
  X.strokeStyle='rgba(255,255,255,'+(0.75*a)+')';X.lineWidth=3;X.beginPath();X.arc(o.x,o.y,f.R*0.92,Math.min(from,to),Math.max(from,to));X.stroke();
  // oštrica na vodećem rubu
  X.translate(o.x,o.y);X.rotate(cur);
- X.fillStyle='#4a2f1d';X.fillRect(f.R*0.2,-2.6,14,5.2);X.fillStyle='#d6a040';X.fillRect(f.R*0.2+14,-3,2.4,6);
+ if(f.sk){const R=f.R;X.fillStyle='#3a2616';X.fillRect(R*0.2,-2.2,R*0.3,4.4);X.fillStyle='#c9d2dd';X.beginPath();X.moveTo(R*0.5,-3);X.quadraticCurveTo(R*0.95,-4,R*0.98,R*0.2);X.quadraticCurveTo(R*0.86,R*0.02,R*0.5,3);X.closePath();X.fill();X.strokeStyle='rgba(255,255,255,.85)';X.lineWidth=1.3;X.beginPath();X.moveTo(R*0.52,-2);X.quadraticCurveTo(R*0.93,-3,R*0.96,R*0.17);X.stroke();}
+ else{X.fillStyle='#4a2f1d';X.fillRect(f.R*0.2,-2.6,14,5.2);X.fillStyle='#d6a040';X.fillRect(f.R*0.2+14,-3,2.4,6);
  X.fillStyle='#c9d2dd';X.beginPath();X.moveTo(f.R*0.2+16,-4);X.lineTo(f.R*0.86,-5);X.quadraticCurveTo(f.R*0.98,-2,f.R*0.97,5);X.lineTo(f.R*0.2+16,3.6);X.closePath();X.fill();
- X.strokeStyle='rgba(255,255,255,.8)';X.lineWidth=1.2;X.beginPath();X.moveTo(f.R*0.3,4.6);X.lineTo(f.R*0.95,5);X.stroke();
+ X.strokeStyle='rgba(255,255,255,.8)';X.lineWidth=1.2;X.beginPath();X.moveTo(f.R*0.3,4.6);X.lineTo(f.R*0.95,5);X.stroke();}
  X.restore();}
 
 // ---- Civilac: policajac u civilnoj odjeći (zamjena za ZET kontrolora)
@@ -3933,6 +3992,349 @@ function _drawCivilac(e,x,y,r,dir,t){const k=r/13,st=Math.sin(t*8+e.ph)*2.2*k,hx
  X.fillStyle='#3a2a1e';X.beginPath();X.arc(hx,hy-r*0.05,r*0.42,Math.PI*1.05,Math.PI*1.95);X.fill();
  X.fillStyle='#111';X.fillRect(dir>0?hx-0.6*k:hx-6*k,hy-r*0.1,6.6*k,2.2*k);
  X.strokeStyle='#9aa0aa';X.lineWidth=0.8*k;X.beginPath();X.moveTo(hx-dir*r*0.38,hy+r*0.02);X.quadraticCurveTo(hx-dir*r*0.6,hy+r*0.4,hx-dir*r*0.2,hy+r*0.62);X.stroke();}
+// ================= v145 =================
+// ---- plastična kanta s kotačićima (240 L "wheelie bin"): kutija, poklopac, ručka, kotačići; paralaksa po visini
+function _drawBin(x,y,k){const{P}=k,bw=2.9,bd=3.6,H=3.1,h=hash(Math.round(x*2),Math.round(y*2)),ang=(Math.floor(h*8)/8)*TAU+0.05,c=Math.cos(ang),s=Math.sin(ang);
+ const Lc=(u,v,z,sc)=>P(x+(u*c-v*s)*sc,y+(u*s+v*c)*sc,z);
+ const Q=[[-1,-1],[1,-1],[1,1],[-1,1]];
+ X.fillStyle='rgba(0,0,0,.30)';X.beginPath();Q.forEach((q,i)=>{const px=x+1.6+(q[0]*bw*c-q[1]*bd*s)*1.1,py=y+2.0+(q[0]*bw*s+q[1]*bd*c)*1.1;i?X.lineTo(px,py):X.moveTo(px,py);});X.closePath();X.fill();
+ // kotačići na stražnjoj strani (v<0)
+ X.fillStyle='#17191d';for(const su of[-1,1]){const a=Lc(su*(bw-0.5)-0.55,-bd-0.15,0,1),b=Lc(su*(bw-0.5)+0.55,-bd-0.15,0,1),c2=Lc(su*(bw-0.5)+0.55,-bd+1.1,0,1),d=Lc(su*(bw-0.5)-0.55,-bd+1.1,0,1);X.beginPath();X.moveTo(a[0],a[1]);X.lineTo(b[0],b[1]);X.lineTo(c2[0],c2[1]);X.lineTo(d[0],d[1]);X.closePath();X.fill();}
+ // stranice (suženje prema dnu), svijetlo gore-lijevo
+ const edges=[[0,1,0,-1],[1,2,1,0],[2,3,0,1],[3,0,-1,0]];
+ for(const[i,j,nu,nv] of edges){const nx=nu*c-nv*s,ny=nu*s+nv*c,lum=0.78+0.26*Math.max(-1,Math.min(1,-(nx*0.55+ny*0.8)));
+  const a=Lc(Q[i][0]*bw,Q[i][1]*bd,0,0.88),b=Lc(Q[j][0]*bw,Q[j][1]*bd,0,0.88),c2=Lc(Q[j][0]*bw,Q[j][1]*bd,H,1),d=Lc(Q[i][0]*bw,Q[i][1]*bd,H,1);
+  X.fillStyle='rgb('+(34*lum|0)+','+(124*lum|0)+','+(62*lum|0)+')';X.beginPath();X.moveTo(a[0],a[1]);X.lineTo(b[0],b[1]);X.lineTo(c2[0],c2[1]);X.lineTo(d[0],d[1]);X.closePath();X.fill();
+  X.strokeStyle='rgba(8,36,18,.55)';X.lineWidth=0.35;X.stroke();
+  const m1=Lc(Q[i][0]*bw,Q[i][1]*bd,H*0.45,0.95),m2=Lc(Q[j][0]*bw,Q[j][1]*bd,H*0.45,0.95);X.strokeStyle='rgba(8,36,18,.4)';X.beginPath();X.moveTo(m1[0],m1[1]);X.lineTo(m2[0],m2[1]);X.stroke();}
+ // poklopac (malo preko ruba)
+ const T0=Q.map(q=>Lc(q[0]*bw,q[1]*bd,H+0.3,1.07));
+ X.fillStyle='#43a65a';X.beginPath();X.moveTo(T0[0][0],T0[0][1]);for(let i=1;i<4;i++)X.lineTo(T0[i][0],T0[i][1]);X.closePath();X.fill();X.strokeStyle='#215c32';X.lineWidth=0.5;X.stroke();
+ const I=Q.map(q=>Lc(q[0]*bw*0.72,q[1]*bd*0.72,H+0.34,1));X.strokeStyle='rgba(20,70,34,.45)';X.lineWidth=0.35;X.beginPath();X.moveTo(I[0][0],I[0][1]);for(let i=1;i<4;i++)X.lineTo(I[i][0],I[i][1]);X.closePath();X.stroke();
+ const hl=Lc(-bw*0.55,-bd*0.98,H+1.0,1),hr=Lc(bw*0.55,-bd*0.98,H+1.0,1);X.strokeStyle='#6fd488';X.lineWidth=0.9;X.lineCap='round';X.beginPath();X.moveTo(hl[0],hl[1]);X.lineTo(hr[0],hr[1]);X.stroke();X.lineCap='butt';
+ const hi=Lc(-bw*0.2,bd*0.55,H+0.4,1),hj=Lc(bw*0.35,bd*0.3,H+0.4,1);X.fillStyle='rgba(255,255,255,.22)';X.beginPath();X.arc(hi[0],hi[1],0.9,0,TAU);X.fill();X.beginPath();X.arc(hj[0],hj[1],0.55,0,TAU);X.fill();}
+
+// ---- mega sanduk: lokacije (stvarne OSM koordinate), bez ponavljanja
+function _lcSites(){if(_lcSitesC)return _lcSitesC;const S=[];const W1=(n,x,y)=>{const q=nearestWalkable(x*SC,y*SC);S.push({n,x:q.x,y:q.y});};
+ {const[[x0,y0],[x1,y1]]=LM.hnk,cx=(x0+x1)/2;let fo=null,bd=1e18;for(const q of GEO.pois){if(q.k!=='fountain')continue;const d=(q.x-cx)**2+(q.y-y0)**2;if(d<bd){bd=d;fo=q;}}W1('Ispred HNK-a',fo?(cx+fo.x)/2:cx,fo?(y0+fo.y)/2:y0-120);}
+ W1('Cvjetni trg',-2399,950);                       // težište OSM površine "Trg Petra Preradovića" (Cvjetni trg)
+ {const D=_bInit('mark',734790615,-2740,-3700,10);W1('Markov trg',D?(D.u0+D.u1)/2:-2740,D?D.v1+80:-3500);} // južna strana crkve sv. Marka
+ W1('Trg bana Jelačića',LM.statue[0]-330,LM.statue[1]+300);
+ W1('Draškovićeva',4915,744);                       // sredina OSM pješačke dionice Draškovićeve
+ W1('Mesnička',-5043,-1290);                        // sredina OSM dionice Mesničke
+ W1('Dolac',-13,-1295);                             // težište OSM površine "Dolac"
+ W1('Kamenita vrata',LM.kamenita[0],LM.kamenita[1]);
+ W1('Lotrščak',LM.lotrscak[0],LM.lotrscak[1]);
+ W1('Katedrala',(LM.cathedral[0][0]+LM.cathedral[1][0])/2,LM.cathedral[1][1]+80);
+ return _lcSitesC=S;}
+var LC_STAY=90;
+function _lcPick(k){const S=_lcSites();const ord=S.map((s,i)=>i).sort((a,b)=>hashf(a*37+11,5)-hashf(b*37+11,5));
+ if(k<S.length)return S[ord[k]];
+ const b=S[Math.floor(hashf(k*53+7,9)*S.length)%S.length],q=nearestWalkable(b.x+(hashf(k,3)-0.5)*1600,b.y+(hashf(k,4)-0.5)*1600);return{n:'Slučajna lokacija',x:q.x,y:q.y};}
+function _lcUpdate(dt){
+ if(!me||screen!=='playing'||G.t<LC_FIRST){_LC=null;return;}
+ const k=Math.floor((G.t-LC_FIRST)/LC_PERIOD);
+ if(!_LC){if(_lcDone===k)return;const pick=_lcPick(k);_LC={k,x:pick.x,y:pick.y,n:pick.n,ch:0,open:0,cnt:0,got:0};banner('🔒 Mega legendarni sanduk: '+pick.n+'! Strelica pokazuje gdje je. Stanite u krug 2 minute.');SFX.play('chest');return;}
+ if(_LC.k!==k&&!_LC.open&&!(_LC.cnt>0)){_LC=null;return;}
+ const near=(o,R)=>(o.x-_LC.x)**2+(o.y-_LC.y)**2<R*R;
+ if(_LC.open){
+  if(!_LC.got&&!me.dead&&near(me,120)){_LC.got=1;me.lootQ.push('mega');}
+  if(G.t>_LC.open+LC_STAY){_lcDone=_LC.k;_LC=null;}return;}
+ let n=0;if(!me.dead&&near(me,LC_R))n++;for(const r of remotes.values())if(r.inGame&&!r.d&&r.init&&near({x:r.x,y:r.y},LC_R))n++;
+ _LC.cnt=n;if(n>0)_LC.ch=Math.min(1,_LC.ch+dt/(LC_T/Math.pow(n,0.8)));else _LC.ch=Math.max(0,_LC.ch-dt*0.02);
+ if(n>0&&parts.length<380&&Math.random()<dt*5)parts.push({x:_LC.x+rnd(-26,26),y:_LC.y+rnd(-10,10),vx:rnd(-8,8),vy:rnd(-36,-14),life:0.8,max:0.8,c:'rgba(255,214,120,.8)',r:rnd(1.6,2.8)});
+ if(_LC.ch>=1){_LC.open=G.t;_lcBurst(false);}}
+function _lcBurst(mine){const x=_LC.x,y=_LC.y;SFX.play('chest');addShake(9);banner('🔓 Mega sanduk otključan! Svi mogu uzeti nagradu ('+LC_STAY+' s).');
+ fxs.push({k:'boom',x,y,R:LC_CLEAR*0.5,life:0.6,max:0.6});fxs.push({k:'wave',x,y,R:LC_CLEAR,life:1.0,max:1.0,c:'255,214,120'});
+ for(let i=0;i<40&&parts.length<390;i++){const a=Math.random()*TAU,s=rnd(80,320);parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rnd(0.6,1.2),max:1.2,c:Math.random()<0.5?'#ffd95a':'#fff3b0',r:rnd(2,3.6)});}
+ forEnemiesIn(x,y,LC_CLEAR,e=>{const T=ET[e.type];hitEnemy(e,T.boss?(e.mhp||T.hp)*0.12:1e7,me,e.x-x||1,e.y-y,320);});}
+function _lcBalloon(){}
+function _lcMini(toM){if(!_LC||(_LC.open&&_LC.got))return;const q=toM(_LC.x,_LC.y),t=performance.now()/1000,pu=0.5+0.5*Math.sin(t*4);
+ X.save();X.strokeStyle='rgba(255,120,230,'+(0.9-0.5*pu)+')';X.lineWidth=2;X.beginPath();X.arc(q[0],q[1],5+7*pu,0,TAU);X.stroke();X.fillStyle='#ffd34a';X.strokeStyle='#7a1d9e';X.lineWidth=1.5;X.beginPath();X.arc(q[0],q[1],4.5,0,TAU);X.fill();X.stroke();X.restore();}
+function _siteArrow(){}   // crta se u _hudTop, iznad svih ostalih slojeva
+function _siteArrowDraw(t){
+ if(!_LC||(_LC.open&&_LC.got)||!me)return;const sx=(_LC.x-cam.x)*ZOOM+W/2,sy=(_LC.y-cam.y)*ZOOM+H/2;if(sx>40&&sx<W-40&&sy>40&&sy<H-40)return;
+ const cx=W/2,cy=H/2,a=Math.atan2(sy-cy,sx-cx),m=52,tt=Math.min((W/2-m)/Math.abs(Math.cos(a)||1e-6),(H/2-m)/Math.abs(Math.sin(a)||1e-6)),ex=cx+Math.cos(a)*tt,ey=cy+Math.sin(a)*tt,pu=0.5+0.5*Math.sin(t*5);
+ const dist=Math.round(Math.hypot(_LC.x-me.x,_LC.y-me.y)/20);
+ X.save();X.translate(ex,ey);
+ const g=X.createRadialGradient(0,0,4,0,0,34+6*pu);g.addColorStop(0,'rgba(255,120,230,.55)');g.addColorStop(1,'rgba(255,120,230,0)');X.fillStyle=g;X.beginPath();X.arc(0,0,40,0,TAU);X.fill();
+ X.rotate(a);X.fillStyle='#ffd34a';X.beginPath();X.moveTo(34,0);X.lineTo(22,-9);X.lineTo(22,9);X.closePath();X.fill();X.rotate(-a);
+ const bg=X.createRadialGradient(-6,-8,3,0,0,22);bg.addColorStop(0,'#fff0a8');bg.addColorStop(0.5,'#ffb338');bg.addColorStop(1,'#e0368f');X.fillStyle=bg;X.beginPath();X.arc(0,0,21,0,TAU);X.fill();X.strokeStyle='#fff';X.lineWidth=2;X.stroke();
+ X.font='800 17px sans-serif';X.textAlign='center';X.textBaseline='middle';X.fillStyle='#fff';X.fillText('🎁',0,1);X.textBaseline='alphabetic';
+ X.restore();
+ X.font='800 12px "Manrope",sans-serif';X.textAlign='center';X.lineWidth=3;X.strokeStyle='rgba(8,10,18,.85)';X.fillStyle='#ffe9a8';const lab='Mega sanduk · '+dist+' m',ly=clamp(ey+(ey<H/2?38:-32),20,H-8),lx=clamp(ex,80,W-80);X.strokeText(lab,lx,ly);X.fillText(lab,lx,ly);}
+
+// ---- svjetlo na neprijateljima (umjesto glowa) crta se u lightPass
+function _eGlow(e){}
+
+// ---- postavka: brojevi štete
+var _dmgNum=true;try{_dmgNum=localStorage.getItem('ns-dmgnum')!=='0';}catch(e){}
+var _bloodOn=true;try{_bloodOn=localStorage.getItem('ns-blood')!=='0';}catch(e){}
+var _LODE=false;
+(function _bindBlood(){const c=document.getElementById('bloodC');if(!c){setTimeout(_bindBlood,300);return;}c.checked=_bloodOn;c.addEventListener('change',()=>{_bloodOn=c.checked;if(!_bloodOn){try{bloodClear();}catch(_){}}try{localStorage.setItem('ns-blood',_bloodOn?'1':'0');}catch(_){}});})();
+(function _bindDmg(){const c=document.getElementById('dmgC');if(!c){setTimeout(_bindDmg,300);return;}c.checked=_dmgNum;c.addEventListener('change',()=>{_dmgNum=c.checked;try{localStorage.setItem('ns-dmgnum',_dmgNum?'1':'0');}catch(_){}});})();
+
+// ---- spectate: A/D, W/S, strelice ili klik mijenjaju koga gledaš
+var _specI=0;
+function _specList(){const a=[];for(const r of inGameRemotes())if(!r.d)a.push(r);return a;}
+function _specTarget(){const l=_specList();if(!l.length)return null;_specI=((_specI%l.length)+l.length)%l.length;return l[_specI];}
+addEventListener('keydown',e=>{if(!me||!me.dead||screen!=='playing')return;const k=(e.key||'').toLowerCase();if(k==='d'||k==='s'||k==='arrowright'||k==='arrowdown')_specI++;else if(k==='a'||k==='w'||k==='arrowleft'||k==='arrowup')_specI--;});
+addEventListener('pointerdown',e=>{if(!me||!me.dead||screen!=='playing')return;if(e.target&&e.target.tagName==='CANVAS')_specI+=(e.button===2?-1:1);});
+function _hudTop(t){
+ try{_siteArrowDraw(t);}catch(e){}
+ try{_arrDraw(t);}catch(e){}
+ if(me&&me.arr&&screen==='playing'){X.save();X.font='800 13px "Manrope",sans-serif';X.textAlign='center';X.lineWidth=3.5;X.strokeStyle='rgba(8,10,18,.8)';X.fillStyle='#ff9a9a';const s='🚔 PRIVEDEN · prijatelji te oslobađaju kad poraze maricu';X.strokeText(s,W/2,H-22);X.fillText(s,W/2,H-22);X.restore();}
+ else if(me&&me.dead&&screen==='playing'){const l=_specList();if(l.length){const r=_specTarget();X.save();X.font='700 12px "Manrope",sans-serif';X.textAlign='center';X.fillStyle='rgba(255,255,255,.55)';X.lineWidth=3;X.strokeStyle='rgba(8,10,18,.6)';const s='Gledaš: '+(r.n||'igrač')+'  ·  klik ili A / D za promjenu';X.strokeText(s,W/2,H-22);X.fillText(s,W/2,H-22);X.restore();}}
+}
+
+// ---- specijalna policija: nakon 35 min policajci postupno dobiju novi izgled
+function _spPol(e){if(G.t<2100)return false;const f=Math.min(1,(G.t-2100)/600);return hashf(e.id*13+5,7)<f;}
+function _drawSpecPol(x,y,r,k,hx,hy,dir){
+ X.fillStyle='#2a2e38';X.fillRect(x-7*k,y-r*0.46,14*k,r*0.56);X.fillStyle='#14161b';X.fillRect(x-7*k,y-r*0.1,14*k,2*k);
+ X.fillStyle='#cfd3da';X.font=`800 ${Math.round(r*0.2)}px "Manrope",sans-serif`;X.textAlign='center';X.fillText('SPEC',x,y-r*0.2);
+ X.fillStyle='#10131a';X.beginPath();X.arc(hx,hy-r*0.12,r*0.5,Math.PI*0.95,TAU*1.005);X.fill();X.fillRect(hx-r*0.5,hy-r*0.14,r,r*0.26);
+ X.fillStyle='rgba(120,200,255,.85)';X.fillRect(hx-r*0.36,hy-r*0.08,r*0.72,r*0.13);
+ const gx=x+dir*r*1.0,gy=y-r*0.7;X.fillStyle='#15171c';X.fillRect(gx-5*k,gy-1.6*k,10*k,3.2*k);X.fillStyle='#e03a3a';X.fillRect(gx+dir*3*k-0.8,gy-1,1.6,2);glow(gx+dir*6,gy,10,'rgba(255,70,70,.4)');}
+
+// ---- Robotaxi (boss, razina 2)
+function _robotaxiRoll(){return G.t>=900&&Math.random()<Math.min(0.6,0.25+(G.t-900)/3000);}
+function _minNow(){return 1+Math.max(0,Math.round((G.t-1500)/600));}
+function _minN(e){return e.mn||(e.mn=_minNow());}
+function _drawEn(e,t,now){_LODE=enemies.size>90;if(e.type===10){const s=Math.min(1.7,1+0.15*(_minN(e)-1));X.save();X.translate(e.x,e.y);X.scale(s,s);X.translate(-e.x,-e.y);drawEnemy(e,t,now);X.restore();}else drawEnemy(e,t,now);}
+function _roboStep(e,dt,bt,er){
+ if(e.rs===undefined){e.ang=Math.atan2(bt.y-e.y,bt.x-e.x);e.rs=0;e.rt=0;e.sp=0;}
+ e.rt+=dt;const slow=(e.slowT&&e.slowT>nowMs())?0.35:1;
+ const ta=Math.atan2(bt.y-e.y,bt.x-e.x),da=Math.atan2(Math.sin(ta-e.ang),Math.cos(ta-e.ang));
+ if(e.rs===0){const mx=0.95*dt*slow;e.ang+=Math.max(-mx,Math.min(mx,da));e.sp=Math.max(0,e.sp-500*dt);
+  if(e.sp>0)tryMove(e,Math.cos(e.ang)*e.sp*dt,Math.sin(e.ang)*e.sp*dt,er);
+  if(e.rt>1.2&&Math.abs(da)<0.2){e.rs=3;e.rt=0;e.sp=0;if(me&&(me.x-e.x)**2+(me.y-e.y)**2<1100*1100)SFX.play('siren');}}
+ else if(e.rs===3){const mx=(e.rt<0.45?0.4:0)*dt;e.ang+=Math.max(-mx,Math.min(mx,da));
+  if(parts.length<380&&Math.random()<dt*40)parts.push({x:e.x-Math.cos(e.ang)*ET[e.type].r*1.2+rnd(-6,6),y:e.y-Math.sin(e.ang)*ET[e.type].r*1.2+rnd(-6,6),vx:rnd(-20,20),vy:rnd(-30,-6),life:0.5,max:0.5,c:'rgba(210,215,225,.7)',r:rnd(2,4)});
+  if(e.rt>=1.0){e.rs=1;e.rt=0;e.sp=40;}}
+ else if(e.rs===1){e.sp=Math.min(680,e.sp+(240+e.sp*0.75)*dt*slow);const st=e.sp*dt*slow,x0=e.x,y0=e.y;tryMove(e,Math.cos(e.ang)*st,Math.sin(e.ang)*st,er);
+  const mv=Math.hypot(e.x-x0,e.y-y0);
+  if(parts.length<380&&Math.random()<dt*50)parts.push({x:e.x-Math.cos(e.ang)*ET[e.type].r*1.4+rnd(-8,8),y:e.y-Math.sin(e.ang)*ET[e.type].r*1.4+rnd(-8,8),vx:rnd(-30,30),vy:rnd(-30,10),life:0.45,max:0.45,c:'rgba(190,195,205,.6)',r:rnd(2,5)});
+  if((e.sp>200&&mv<st*0.4)||e.rt>3.6){if(mv<st*0.4){addShake(5);SFX.play('hit');for(let i=0;i<14&&parts.length<390;i++){const a=Math.random()*TAU;parts.push({x:e.x+Math.cos(e.ang)*ET[e.type].r,y:e.y+Math.sin(e.ang)*ET[e.type].r,vx:Math.cos(a)*120,vy:Math.sin(a)*120,life:0.4,max:0.4,c:i%2?'#ffd34a':'#fff3b0',r:2});}}e.rs=2;e.rt=0;}}
+ else{e.sp=Math.max(0,e.sp-1300*dt);if(e.sp>0)tryMove(e,Math.cos(e.ang)*e.sp*dt,Math.sin(e.ang)*e.sp*dt,er);if(e.sp<=0){e.rs=0;e.rt=-0.5;}}
+}
+function _drawRobo(e,x,y,r,t){
+ const L=r*3.1,Wd=r*1.5,ang=e.ang===undefined?0:e.ang,rs=e.rs||0,ca=Math.cos(ang),sa=Math.sin(ang),ch=rs===1?Math.min(1,(e.sp||0)/500):0,wu=rs===3?Math.min(1,e.rt):0;
+ 
+ if(rs===3){X.save();X.translate(x,y);X.rotate(ang);const g=X.createLinearGradient(0,0,1000,0);g.addColorStop(0,'rgba(255,60,70,'+(0.22+0.2*Math.sin(t*30))+')');g.addColorStop(1,'rgba(255,60,70,0)');X.fillStyle=g;X.fillRect(L*0.4,-Wd*0.5,1000,Wd);X.restore();}
+ glow(x,y,150+ch*60,rs===1?'rgba(255,70,90,.32)':'rgba(70,200,255,.26)');
+ if(rs===1){X.save();X.translate(x,y);X.rotate(ang);for(let i=0;i<5;i++){X.strokeStyle='rgba(255,255,255,'+(0.25*ch)+')';X.lineWidth=2;const yy=-Wd*0.5+i*Wd/4;X.beginPath();X.moveTo(-L*0.55,yy);X.lineTo(-L*0.55-60-ch*140,yy);X.stroke();}X.restore();}
+ if(!window._silSh){const[sx,sy,ln]=shadowOff(x,y,r);X.save();X.translate(x+sx*1.5+3,y+Wd*0.16+7+sy);X.rotate(ang);X.fillStyle='rgba(0,0,0,.34)';X.beginPath();X.roundRect(-L/2+2,-Wd/2+3,L-4,Wd-2,14);X.fill();X.restore();}
+ X.save();X.translate(x,y);X.rotate(ang);
+ X.fillStyle='#0d0f13';for(const[wx,wy] of[[-L*0.3,-Wd/2],[L*0.28,-Wd/2],[-L*0.3,Wd/2-7],[L*0.28,Wd/2-7]])X.fillRect(wx-11,wy-2,22,9);
+ X.fillStyle='#f2f4f7';X.beginPath();X.roundRect(-L/2,-Wd/2,L,Wd,[10,22,22,10]);X.fill();
+ X.fillStyle='#dfe3ea';X.beginPath();X.roundRect(-L*0.46,-Wd*0.42,L*0.8,Wd*0.84,12);X.fill();
+ X.fillStyle='#18d0c4';X.fillRect(-L/2+4,Wd*0.02,L-8,Wd*0.07);X.fillStyle='#0a6e8a';X.fillRect(-L/2+4,Wd*0.1,L-8,Wd*0.03);
+ X.fillStyle='#1b2433';X.beginPath();X.roundRect(L*0.08,-Wd*0.4,L*0.22,Wd*0.8,8);X.fill();X.beginPath();X.roundRect(-L*0.36,-Wd*0.36,L*0.2,Wd*0.72,8);X.fill();
+ X.fillStyle='rgba(120,210,255,.28)';X.fillRect(L*0.1,-Wd*0.36,L*0.04,Wd*0.72);
+ // taksi znak i lidar
+ X.fillStyle='#ffd23a';X.beginPath();X.roundRect(-L*0.12,-Wd*0.1,L*0.2,Wd*0.2,4);X.fill();X.fillStyle='#4a3a00';X.font=`800 ${Math.round(r*0.2)}px "Manrope",sans-serif`;X.textAlign='center';X.save();if(ca<0)X.rotate(Math.PI);X.fillText('TAXI',ca<0?L*0.02:-L*0.02,r*0.07);X.restore();
+ const rot=t*(rs===1?14:5);X.fillStyle='#1c2330';X.beginPath();X.arc(-L*0.2,0,Wd*0.15,0,TAU);X.fill();X.strokeStyle=rs===1?'#ff4a5a':'#4dd2ff';X.lineWidth=2.4;X.beginPath();X.arc(-L*0.2,0,Wd*0.15,rot,rot+2.2);X.stroke();
+ X.fillStyle='#ffffff';X.font=`800 ${Math.round(r*0.24)}px "Manrope",sans-serif`;X.save();X.translate(L*0.0,Wd*0.31);if(ca<0)X.rotate(Math.PI);X.fillText('ROBOTAXI',0,0);X.restore();
+ // prednja svjetla / senzori
+ X.fillStyle=rs===1||rs===3?'#ff5566':'#c9f6ff';X.fillRect(L/2-5,-Wd*0.42,5,Wd*0.2);X.fillRect(L/2-5,Wd*0.22,5,Wd*0.2);glow(L/2+30,0,50,rs===1||rs===3?'rgba(255,70,90,.35)':'rgba(200,245,255,.28)');
+ X.fillStyle='#ff3b4e';X.fillRect(-L/2,-Wd*0.38,3,Wd*0.2);X.fillRect(-L/2,Wd*0.18,3,Wd*0.2);
+ X.restore();}
+
+// ---- auti na cesti sudaraju bossove (marica, robotaxi, ministar); samo domaćin računa
+var _carHit=new Map();
+function _carBoss(dt){
+ if(!isHost||screen!=='playing')return;
+ for(const e of enemies.values()){const T=ET[e.type];if(!T.boss||e.dying)continue;
+  carsIn(e.x-130,e.y-130,e.x+130,e.y+130,c=>{if(c.fade<0.5)return;const R=T.r*0.8+CARL*0.38;if((c.x-e.x)**2+(c.y-e.y)**2>R*R)return;
+   const last=_carHit.get(c.key);if(last!==undefined&&G.t-last<8)return;_carHit.set(c.key,G.t);if(_carHit.size>400){for(const[kk,v] of _carHit)if(G.t-v>20)_carHit.delete(kk);}
+   const dmg=(e.mhp||T.hp)*0.035;e.hp=Math.max(1,e.hp-dmg);e.flash=0.2;e.slowT=nowMs()+900;e.slowF=0.2;if(e.rs===1){e.rs=2;e.rt=0;}
+   const dx=e.x-c.x,dy=e.y-c.y,d=Math.hypot(dx,dy)||1;e.kx+=dx/d*260*Math.max(0.3,T.kb*4);e.ky+=dy/d*260*Math.max(0.3,T.kb*4);
+   addShake(4);SFX.play('hit');fxs.push({k:'wave',x:(c.x+e.x)/2,y:(c.y+e.y)/2,R:90,life:0.4,max:0.4,c:'255,200,120'});
+   for(let i=0;i<12&&parts.length<390;i++){const a=Math.random()*TAU;parts.push({x:(c.x+e.x)/2,y:(c.y+e.y)/2,vx:Math.cos(a)*140,vy:Math.sin(a)*140,life:0.45,max:0.45,c:i%2?'#ffd34a':'#d9dde4',r:2.2});}
+  });}
+}
+
+// ---- Birokracija (boss u 32. min): službenica na šalteru gađa papirima; kad padne, dijeli se na dvije manje, i opet
+function _bossMsg(e){return e.type===10?'Ministar poražen!':e.type===11?'Robotaxi poražen!':e.type===12?'Birokracija se raspala na dvije!':e.type===13?'Još manje službenice!':e.type===14?'':'Marica poražena!';}
+function _birSplit(e){if(e.type!==12&&e.type!==13)return;const ct=e.type===12?13:14,r=ET[e.type].r,a0=Math.random()*TAU;
+ for(let i=0;i<2;i++){const a=a0+i*Math.PI,q=nearestWalkable(e.x+Math.cos(a)*r*0.7,e.y+Math.sin(a)*r*0.7);spawnEnemy(ct,q.x,q.y);}
+ fxs.push({k:'wave',x:e.x,y:e.y,R:ET[e.type].r*2.4,life:0.5,max:0.5,c:'235,235,245'});
+ for(let i=0;i<16&&parts.length<390;i++){const a=Math.random()*TAU,s=rnd(60,220);parts.push({x:e.x,y:e.y-10,vx:Math.cos(a)*s,vy:Math.sin(a)*s-40,life:rnd(0.5,0.9),max:0.9,c:i%3?'#f6f6f2':'#c0392b',r:rnd(1.8,3.2)});}}
+function _paperAI(e,dt,bt,dT){
+ e.pT=(e.pT===undefined?1.2+Math.random():e.pT)-dt;const gen=e.type-12;
+ if(e.pT<=0&&dT<860){e.pT=(1.9+gen*0.3)*(0.8+Math.random()*0.5);e.thr=0.35;
+  const a=Math.atan2(bt.y-e.y,bt.x-e.x),R=ET[e.type].r,n=[5,3,2][gen];
+  for(let i=0;i<n;i++){const b=a+(i-(n-1)/2)*0.17+rnd(-0.04,0.04),sp=300+rnd(-30,30);eprojs.push({x:e.x+Math.cos(a)*R*0.6,y:e.y-R*0.4,vx:Math.cos(b)*sp,vy:Math.sin(b)*sp,life:2.6,dmg:ET[e.type].dmg*0.5,paper:1,sz:[1.5,1.15,0.9][gen],rot:Math.random()*TAU});}
+  if(me&&(me.x-e.x)**2+(me.y-e.y)**2<900*900)SFX.play('throw');}
+ if(e.thr>0)e.thr-=dt;}
+function _drawPaper(q){X.save();X.translate(q.x,q.y);X.scale(q.sz||1,q.sz||1);X.fillStyle='rgba(0,0,0,.25)';X.beginPath();X.ellipse(2,10,7,2.5,0,0,TAU);X.fill();X.rotate((q.rot||0)+(q.life||0)*9);
+ X.fillStyle='#f6f6f2';X.fillRect(-6,-8,12,16);X.strokeStyle='#aeb2bd';X.lineWidth=0.7;X.strokeRect(-6,-8,12,16);X.fillStyle='#8a92a4';for(let i=0;i<4;i++)X.fillRect(-4,-5.5+i*3.4,8,0.9);X.fillStyle='#c0392b';X.fillRect(1,3.5,4,3);X.restore();}
+function _birDraw(e,x,y,r,t,dir,person){
+ const thr=e.thr>0?e.thr/0.35:0;
+ const[hx,hy,k]=person({legs:'#343a52',body:'#dfe9f6',sleeve:'#dfe9f6',skin:'#efc9a8',walk:2,armA:-0.25-thr*2.4,shoes:'#1d1d22'});
+ X.fillStyle='#b24a6a';X.beginPath();X.moveTo(x-3*k,y-r*0.42);X.lineTo(x+3*k,y-r*0.42);X.lineTo(x,y-r*0.08);X.closePath();X.fill();
+ X.fillStyle='#5a3a2a';X.beginPath();X.arc(hx,hy-r*0.1,r*0.44,Math.PI*0.95,TAU*1.005);X.fill();X.beginPath();X.arc(hx-dir*r*0.04,hy-r*0.5,r*0.2,0,TAU);X.fill();
+ X.strokeStyle='#1d1d22';X.lineWidth=Math.max(1,k*0.28);for(const sx of[-1,1]){X.beginPath();X.arc(hx+sx*r*0.15,hy+r*0.03,r*0.12,0,TAU);X.stroke();}X.beginPath();X.moveTo(hx-r*0.03,hy+r*0.03);X.lineTo(hx+r*0.03,hy+r*0.03);X.stroke();
+ const dw=r*2.3,dh=r*0.66,dy=y+r*0.1;
+ X.fillStyle='rgba(0,0,0,.28)';X.beginPath();X.roundRect(x-dw/2+3,dy+4,dw,dh,r*0.08);X.fill();
+ X.fillStyle='#6b4a2e';X.beginPath();X.roundRect(x-dw/2,dy,dw,dh,r*0.08);X.fill();X.fillStyle='#93673f';X.fillRect(x-dw/2,dy,dw,dh*0.3);X.fillStyle='rgba(0,0,0,.2)';X.fillRect(x-dw/2,dy+dh*0.3,dw,2);
+ X.fillStyle='#f6f6f2';for(let i=0;i<4;i++)X.fillRect(x+dw*0.2+i*0.8,dy+2-i*1.6,r*0.5,dh*0.22);X.fillStyle='#c0392b';X.fillRect(x-dw*0.36,dy+dh*0.05,r*0.22,r*0.14);
+ X.fillStyle='#e8d9a8';X.beginPath();X.roundRect(x-r*0.55,dy+dh*0.45,r*1.1,dh*0.36,3);X.fill();X.fillStyle='#4a3a1a';X.font=`800 ${Math.max(7,Math.round(r*0.19))}px "Manrope",sans-serif`;X.textAlign='center';X.fillText('ŠALTER',x,dy+dh*0.72);}
+
+// ================= v146: Cuger (Pisanje + Flaše) i Smrtko (Srp) =================
+// oružja i item koje smije dobiti samo taj lik nisu enumerable: ne ulaze u ponude razina, sanduke ni mega sanduk
+Object.defineProperty(WEAPONS,'pisanje',{value:{name:'Pisanje',icon:'💛',r:0},enumerable:false,writable:true,configurable:true});
+Object.defineProperty(WEAPONS,'srp',{value:{name:'Srp',icon:'🌙',r:1},enumerable:false,writable:true,configurable:true});
+var FL_D=['Povremeno baca bocu koja se razbije i nanosi štetu u krugu.','Boce se bacaju češće i jače.','Baca dvije boce odjednom.','Veći krug razbijanja i više štete.','Treća boca i brže bacanje.','Boce su razorne: puno više štete i veći krug.'];
+function _flS(l){return{n:1+(l>=3)+(l>=5),dmg:16+6*l+(l>=6?12:0),R:44+5*l+(l>=4?8:0)+(l>=6?10:0),cd:Math.max(1.6,4.6-0.5*l)};}
+Object.defineProperty(PASSIVES,'flase',{value:{name:'Flaše',icon:'🍾',max:6,fixRar:1,desc:()=>FL_D[Math.min(5,(me&&me.pass&&me.pass.flase)||0)],apply:()=>{}},enumerable:false,writable:true,configurable:true});
+
+// ---- Pisanje: mlaz s dometom, mokar trag na podu, usporava
+var _PEE=[];
+function _wuPisanje(o,w,dt){
+ const s=ws('pisanje',w.lvl),R=s.R*o.areaM,a=aimAt(o,R+40);
+ if(a===null){w.on=0;return;}
+ const tg=nearestEnemy(o.x,o.y,R+40,o),Dr=Math.max(46,Math.min(R,tg?Math.hypot(tg.x-o.x,tg.y-o.y)+14:R*0.8));
+ w.on=1;w.a=a;w.dr=Dr;const lx=o.x+Math.cos(a)*Dr,ly=o.y+Math.sin(a)*Dr+4;
+ w.sp=(w.sp||0)-dt;
+ if(w.sx===undefined||Math.hypot(lx-w.sx,ly-w.sy)>8||w.sp<=0){w.sp=Math.hypot(lx-(w.sx||lx),ly-(w.sy||ly))>8?0.06:0.4;w.sx=lx;w.sy=ly;if(_PEE.length>150)_PEE.shift();const L=2.6*(o.durM||1);_PEE.push({x:lx+rnd(-2,2),y:ly+rnd(-2,2),R:8+s.w*0.4,life:L,max:L,o,dmg:s.dmg*0.3,slow:s.slow,dur:s.dur,sl:0});}
+ w.t-=dt;if(w.t>0)return;w.t=s.tick*o.cdM;
+ const nn=nowMs();
+ forEnemiesIn((o.x+lx)/2,(o.y+ly)/2,Dr/2+s.w+40,e=>{const T=ET[e.type],d=distSegPt(e.x,e.y,o.x,o.y,lx,ly),d2=Math.hypot(e.x-lx,e.y-ly);if(d>s.w*0.55+T.r*0.7&&d2>s.w*1.3+T.r*0.5)return;
+  hitEnemy(e,s.dmg,o,e.x-o.x||1,e.y-o.y,10);if(!e.dying){e.slowT=Math.max(e.slowT||0,nn+s.dur*1000);e.slowF=T.boss?Math.max(s.slow,0.7):s.slow;}});}
+function _peeUpdate(dt){
+ const nn=nowMs();
+ for(let i=_PEE.length-1;i>=0;i--){const p=_PEE[i];p.life-=dt;if(p.life<=0){_PEE.splice(i,1);continue;}
+  p.sl-=dt;if(p.sl>0)continue;p.sl=0.12;p.tk=(p.tk||0)-0.12;const tick=p.tk<=0;if(tick)p.tk=0.5;
+  forEnemiesIn(p.x,p.y,p.R+24,e=>{const dx=e.x-p.x,dy=e.y-p.y,T=ET[e.type];if(dx*dx+dy*dy>=(p.R+T.r*0.5)**2)return;
+   e.slowT=Math.max(e.slowT||0,nn+p.dur*1000);e.slowF=T.boss?Math.max(p.slow,0.7):p.slow;
+   if(tick&&p.o&&p.o.local&&p.dmg>0&&!e.dying)hitEnemy(e,p.dmg,p.o,0,0,0.001,true);});}}
+function _drawPeeSpots(t){
+ for(const p of _PEE){const a=Math.min(1,p.life/0.9),rr=p.R*(1+0.06*Math.sin(t*3+p.x));
+  X.fillStyle='rgba(222,188,36,'+(0.30*a)+')';X.beginPath();X.ellipse(p.x,p.y,rr,rr*0.62,0,0,TAU);X.fill();
+  X.strokeStyle='rgba(255,232,90,'+(0.22*a)+')';X.lineWidth=0.8;X.stroke();}}
+function _drawPisanje(o,w,t){
+ if(!w.on)return;const a=w.a,dr=w.dr||100,ox=o.x+Math.cos(a)*2.5,oy=o.y+7+Math.sin(a)*2.5,lx=o.x+Math.cos(a)*dr,ly=o.y+Math.sin(a)*dr+4;
+ const n=Math.max(8,Math.round(dr/9)),H0=1,Hh=7+dr*0.1;
+ const pt=u=>{const x=ox+(lx-ox)*u,y=oy+(ly-oy)*u,h=H0*(1-u)+4*Hh*u*(1-u)-2*u*u;return[x,y-h];};
+ X.save();X.lineCap='round';X.lineJoin='round';
+ X.strokeStyle='rgba(0,0,0,.16)';X.lineWidth=2.2;X.beginPath();X.moveTo(ox,oy+3);X.lineTo(lx,ly+2);X.stroke();
+ for(let ps=0;ps<2;ps++){X.strokeStyle=ps?'rgba(255,246,150,.9)':'rgba(236,200,40,.95)';X.lineWidth=ps?1.1:3.4;X.beginPath();const p0=pt(0);X.moveTo(p0[0],p0[1]);
+  for(let i=1;i<=n;i++){const u=i/n,q=pt(u);if(u>0.78&&(i+Math.floor(t*30))%3===0){X.moveTo(q[0],q[1]);continue;}X.lineTo(q[0]+(u>0.6?Math.sin(t*60+i*2)*0.8*u:0),q[1]);}X.stroke();}
+ X.fillStyle='rgba(240,210,60,.9)';for(let i=0;i<6;i++){const u=Math.min(1,0.7+((t*3+i*0.17)%0.3)),q=pt(u),off=Math.sin(t*50+i*5)*3;X.beginPath();X.arc(q[0]+off,q[1]+Math.abs(off)*0.3,0.9+((i*3)%2)*0.5,0,TAU);X.fill();}
+ const sp=0.5+0.5*Math.sin(t*25);X.fillStyle='rgba(240,214,70,'+(0.5+0.2*sp)+')';X.beginPath();X.ellipse(lx,ly,7+3*sp,3.6+1.5*sp,0,0,TAU);X.fill();
+ for(let i=0;i<5;i++){const ph=(t*5+i*0.2)%1,an=i*1.4+t*3,r=4+ph*12;X.fillStyle='rgba(245,225,90,'+(0.8*(1-ph))+')';X.beginPath();X.arc(lx+Math.cos(an)*r,ly-ph*8+Math.sin(an)*r*0.4,1,0,TAU);X.fill();}
+ X.restore();}
+
+// ---- Flaše: povremeno baca boce koje se razbiju (samo Cuger)
+var _BOT=[],_flT=3;
+function _updFlase(dt){
+ if(!me||me.dead||screen!=='playing'||!(me.pass&&me.pass.flase)){if(_BOT.length)_BOT.length=0;return;}
+ const l=me.pass.flase,s=_flS(l);_flT-=dt/(me.cdM||1);
+ if(_flT<=0){const list=[];forEnemiesIn(me.x,me.y,430,e=>{if(!e.dying)list.push(e);});
+  if(!list.length){_flT=0.5;}else{_flT=s.cd;list.sort((a,b)=>((a.x-me.x)**2+(a.y-me.y)**2)-((b.x-me.x)**2+(b.y-me.y)**2));const pool=list.slice(0,Math.max(8,s.n*3));
+   for(let i=0;i<s.n&&pool.length;i++){const tg=pool.splice((Math.random()*pool.length)|0,1)[0];_BOT.push({x0:me.x,y0:me.y-8,x1:tg.x+rnd(-12,12),y1:tg.y+rnd(-12,12),t:-i*0.12,T:0.6,s,sp:rnd(0,TAU)});}
+   if(me.local)SFX.play('throw');}}
+ for(let i=_BOT.length-1;i>=0;i--){const b=_BOT[i];b.t+=dt;if(b.t>=b.T){_botBreak(b);_BOT.splice(i,1);}}}
+function _botBreak(b){const x=b.x1,y=b.y1,s=b.s;SFX.play('hit');addShake(2);
+ fxs.push({k:'wave',x,y,R:s.R*1.1,life:0.3,max:0.3,c:'170,220,130'});
+ forEnemiesIn(x,y,s.R+30,e=>{const dx=e.x-x,dy=e.y-y;if(dx*dx+dy*dy<(s.R+ET[e.type].r*0.5)**2&&!e.dying)hitEnemy(e,s.dmg,me,dx||1,dy,70);});
+ for(let i=0;i<14&&parts.length<390;i++){const a=Math.random()*TAU,sp=rnd(60,200);parts.push({x,y:y-4,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-50,life:rnd(0.35,0.7),max:0.7,c:i%3===0?'#d8ecd0':i%3===1?'#3f7a30':'#8a5a22',r:rnd(1.4,2.8)});}
+ if(_bloodOn)blood.push({x,y:y+2,r:s.R*0.3,t:nowMs(),c:'#7a5a1c'});}
+function _drawBottles(t){
+ for(const b of _BOT){if(b.t<0)continue;const u=b.t/b.T,x=b.x0+(b.x1-b.x0)*u,gy=b.y0+(b.y1-b.y0)*u,y=gy-Math.sin(u*Math.PI)*70;
+  X.fillStyle='rgba(0,0,0,.28)';X.beginPath();X.ellipse(x,gy+8,5,2,0,0,TAU);X.fill();
+  X.save();X.translate(x,y);X.rotate(b.sp+u*16);X.fillStyle='#2f6a2a';X.beginPath();X.roundRect(-3,-3,6,10,1.6);X.fill();X.fillRect(-1.2,-8,2.4,5.4);X.fillStyle='#d6b04a';X.fillRect(-1.5,-9,3,1.5);X.fillStyle='rgba(255,255,255,.4)';X.fillRect(-2,-2,1,7);X.fillStyle='#e8dcb8';X.fillRect(-3,1,6,2.4);X.restore();}}
+
+// ---- otključavanje: 15 poraženih Marica -> Cuger; Birokracija (svi dijelovi) -> Smrtko
+function _bossDefeat(e){
+ if(e.type===5){const n=(parseInt(store.get('ns-bk5')||'0',10)||0)+1;store.set('ns-bk5',String(n));
+  if(n>=15&&store.get('ns-unl-gajnice')!=='1'){store.set('ns-unl-gajnice','1');banner('Otključan lik: Cuger, pijanac iz Gajnica!');}}
+ else if(e.type===14){let rest=0;for(const o of enemies.values())if(o!==e&&!o.dying&&o.type>=12&&o.type<=14)rest++;
+  if(!rest&&store.get('ns-unl-mirogoj')!=='1'){store.set('ns-unl-mirogoj','1');banner('Otključan lik: Smrtko, utvara sa Mirogoja!');}}}
+function lockTxt(id){if(id==='prehik')return '🔒 30 000 pobijenih ('+_tkGet()+')';if(id==='gajnice')return '🔒 Pobijedi 15 Marica ('+Math.min(15,parseInt(store.get('ns-bk5')||'0',10)||0)+'/15)';if(id==='mirogoj')return '🔒 Pobijedi Birokraciju';if(id==='travno')return '🔒 Pokupi 50 sumnjivih vrećica ('+Math.min(50,parseInt(store.get('ns-bag')||'0',10)||0)+'/50)';return '🔒 Preživi rundu od 25 min';}
+function _lockMsg(id){if(id==='prehik')return 'Zaključano: pobij ukupno 30 000 neprijatelja (imaš '+_tkGet()+').';if(id==='gajnice')return 'Zaključano: pobijedi 15 Marica (imaš '+Math.min(15,parseInt(store.get('ns-bk5')||'0',10)||0)+').';if(id==='mirogoj')return 'Zaključano: pobijedi Birokraciju (sve tri generacije službenica).';if(id==='travno')return 'Zaključano: pokupi 50 sumnjivih vrećica (imaš '+Math.min(50,parseInt(store.get('ns-bag')||'0',10)||0)+').';return 'Zaključano: preživi jednu rundu dulju od 25 minuta.';}
+
+// ================= v147: Marijana (Ključanje) =================
+Object.defineProperty(WEAPONS,'kljucanje',{value:{name:'Ključanje',icon:'💨',r:0},enumerable:false,writable:true,configurable:true});
+var _SMK=[],_smkStamp=0;
+function _wuKljucanje(o,w,dt){
+ const s=ws('kljucanje',w.lvl);
+ // ciklus: izdisaj (puši) -> udisaj (stane s dimom)
+ w.ph=(w.ph||0)+dt;const per=s.act+s.inh;if(w.ph>=per)w.ph-=per;w.inh=w.ph>=s.act?1:0;
+ if(!w.inh){w.em=(w.em||0)-dt;
+  if(w.em<=0){w.em=s.em*o.cdM;if(_SMK.length>120)_SMK.shift();const L=s.life*(o.durM||1),R1=s.R*o.areaM;
+   _SMK.push({x:o.x+rnd(-5,5),y:o.y+rnd(-4,4)+4,vx:rnd(-9,9),vy:rnd(-9,9)-4,r0:14,r1:R1,life:L,max:L,o,s,sd:Math.random()*TAU,sp:rnd(0.3,0.9)});}}
+ w.tk=(w.tk||0)-dt;if(w.tk>0)return;w.tk=0.4;
+ const st=++_smkStamp,nn=nowMs();
+ for(const p of _SMK){if(p.o!==o)continue;const r=_smkR(p);if(r<12)continue;
+  forEnemiesIn(p.x,p.y,r+30,e=>{if(e._sk===st||e.dying)return;const T=ET[e.type],dx=e.x-p.x,dy=e.y-p.y;if(dx*dx+dy*dy>(r+T.r*0.5)**2)return;e._sk=st;
+   hitEnemy(e,s.dmg,o,0,0,0.001,true);
+   e.smkN=(e.smkN||0)+1;if(e.smkN>=2){e.smkN=0;addDot(e,'bleed',s.bd,s.bt*1000*(o.durM||1),o,(w.lvl-1)>>1);}
+   if(!T.boss&&Math.random()<0.5)e.slowT=Math.max(e.slowT||0,nn+300),e.slowF=Math.max(e.slowF||0,0.12);});}}
+function _smkR(p){const u=1-p.life/p.max;return p.r0+(p.r1-p.r0)*Math.sqrt(u);}
+function _smkUpdate(dt){
+ for(let i=_SMK.length-1;i>=0;i--){const p=_SMK[i];p.life-=dt;if(p.life<=0){_SMK.splice(i,1);continue;}p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=0.97;p.vy*=0.97;}
+ if(!_SMK.length||!eprojs.length)return;
+ for(const q of eprojs){if(q.dead)continue;for(const p of _SMK){const r=_smkR(p),dx=q.x-p.x,dy=q.y-p.y;if(dx*dx+dy*dy<r*r){const f=Math.exp(-p.s.pk*dt);q.vx*=f;q.vy*=f;if(q.life!==undefined)q.life-=dt*0.5;q.smk=1;break;}}}}
+function _drawSmoke(t){
+ for(const p of _SMK){const r=_smkR(p),u=p.life/p.max,a=Math.min(1,u/0.45)*0.5;if(a<=0.01)continue;
+  for(let k=0;k<4;k++){const an=p.sd+k*1.57+t*p.sp*0.4,off=r*0.32;X.fillStyle='rgba('+(205+k*5)+','+(222+k*3)+','+(206+k*4)+','+(a*(k?0.55:0.8))+')';
+   X.beginPath();X.arc(p.x+Math.cos(an)*off,p.y+Math.sin(an)*off*0.8-2,r*(k?0.62:0.78),0,TAU);X.fill();}}}
+function _drawInhale(o,w,t){
+ if(!w.inh)return;const ph=((t*2.4)%1),R=34*(1-ph)+10;
+ X.save();X.strokeStyle='rgba(190,240,170,'+(0.55*ph)+')';X.lineWidth=2;X.beginPath();X.arc(o.x,o.y-4,R,0,TAU);X.stroke();
+ for(let i=0;i<6;i++){const a=i*1.047+t*2,pp=((t*1.8+i*0.17)%1),rr=34*(1-pp);X.fillStyle='rgba(215,235,205,'+(0.7*pp)+')';X.beginPath();X.arc(o.x+Math.cos(a)*rr,o.y-8+Math.sin(a)*rr*0.7,1.6,0,TAU);X.fill();}
+ X.restore();}
+// pasivno: vrećice s koksom jako su istaknute
+function _bagHi(q){
+ if(!(me&&me.c==='travno'))return;const t=nowMs()/1000,pu=0.5+0.5*Math.sin(t*9);
+ X.save();
+ if(q.vx!==undefined){X.strokeStyle='rgba(255,70,70,'+(0.5+0.2*pu)+')';X.lineWidth=2;X.setLineDash([7,6]);X.beginPath();X.moveTo(q.x,q.y);X.lineTo(q.x+q.vx*0.9,q.y+q.vy*0.9);X.stroke();X.setLineDash([]);}
+ const g=X.createRadialGradient(q.x,q.y,2,q.x,q.y,40*(q.sz||1));g.addColorStop(0,'rgba(255,255,255,.55)');g.addColorStop(0.45,'rgba(255,90,90,'+(0.28+0.18*pu)+')');g.addColorStop(1,'rgba(255,60,60,0)');
+ X.fillStyle=g;X.beginPath();X.arc(q.x,q.y,40*(q.sz||1),0,TAU);X.fill();
+ X.strokeStyle='rgba(255,255,255,'+(0.7+0.3*pu)+')';X.lineWidth=2.4;X.beginPath();X.arc(q.x,q.y,(20+4*pu)*(q.sz||1),0,TAU);X.stroke();
+ X.restore();}
+
+function _bagPick(){const n=(parseInt(store.get('ns-bag')||'0',10)||0)+1;store.set('ns-bag',String(n));
+ if(n>=50&&store.get('ns-unl-travno')!=='1'){store.set('ns-unl-travno','1');banner('Otključan lik: Marijana, travarica sa Travnog!');}}
+
+// ================= v148: privođenje (Marica te privede s 5% šanse; oslobađaš se kad prijatelji poraze maricu) =================
+function _arrIds(){const o=[];if(me&&me.arr)o.push({id:me.arr,n:'Ti'});for(const r of remotes.values())if(r.inGame&&r.d&&r.ar)o.push({id:r.ar,n:r.n||'Igrač'});return o;}
+function _arrest(e){
+ if(!me||me.dead||me.arr||screen!=='playing')return false;
+ if(!inGameRemotes().some(r=>!r.d))return false; // sam si: nema tko da te oslobodi, pa je obična smrt
+ me.dead=true;me.arr=e.id;me.respawn=1e9;me.hp=Math.max(1,me.hp);me._am=0;closeLvl();
+ SFX.play('siren');addShake(6);banner('🚔 Priveden si! Prijatelji te oslobađaju kad poraze maricu.');
+ try{sendGamePresence();}catch(_e){}return true;}
+function _arrNotice(r){banner('🚔 '+(r.n||'Igrač')+' je priveden! Pobijedite maricu da ga oslobodite!');SFX.play('siren');}
+function _arrRelease(why){
+ if(!me||!me.arr)return;const ma=enemies.get(me.arr);me.arr=0;me.dead=false;me._am=0;
+ const m=inGameRemotes().filter(r=>!r.d)[0];if(ma&&!m){me.x=ma.x;me.y=ma.y;}else if(m){me.x=m.x+rnd(-40,40);me.y=m.y+rnd(-40,40);}
+ me.hp=mhp(me)*0.6;me.inv=5;me.shieldT=5;SFX.play('level');addShake(4);
+ banner(why===1?'Marica je poražena! Slobodan si.':'Slobodan si.');
+ try{sendGamePresence();}catch(_e){}}
+function _arrOnKill(e){
+ if(me&&me.arr&&me.arr===e.id)_arrRelease(1);
+ for(const r of remotes.values())if(r.ar&&r.ar===e.id){toast((r.n||'Igrač')+' je oslobođen!','banner');}}
+function _arrTick(dt){
+ if(!me||!me.arr)return;
+ if(enemies.has(me.arr)){me._am=0;}else{me._am=(me._am||0)+dt;if(me._am>8)_arrRelease(0);}}
+function _arrDraw(t){
+ const list=_arrIds();if(!list.length)return;const pu=0.5+0.5*Math.sin(t*6);
+ for(const it of list){const e=enemies.get(it.id);if(!e||e.dying)continue;
+  const sx=(e.x-cam.x)*ZOOM+W/2,sy=(e.y-cam.y)*ZOOM+H/2,rr=(ET[e.type].r+14)*ZOOM;
+  if(sx>40&&sx<W-40&&sy>40&&sy<H-40){
+   X.save();X.lineWidth=3.2;X.strokeStyle=(Math.floor(t*4)%2)?'rgba(255,70,70,'+(0.6+0.4*pu)+')':'rgba(80,140,255,'+(0.6+0.4*pu)+')';X.beginPath();X.arc(sx,sy,rr+6*pu,0,TAU);X.stroke();
+   X.font='800 22px sans-serif';X.textAlign='center';X.textBaseline='middle';X.fillText('🚔',sx,sy-rr-16);X.textBaseline='alphabetic';
+   X.font='800 12px "Manrope",sans-serif';X.lineWidth=3;X.strokeStyle='rgba(8,10,18,.85)';X.fillStyle='#ffd0d0';const lab='Oslobodi: '+it.n;X.strokeText(lab,sx,sy-rr-38);X.fillText(lab,sx,sy-rr-38);X.restore();
+  }else{
+   const cx=W/2,cy=H/2,a=Math.atan2(sy-cy,sx-cx),m=52,tt=Math.min((W/2-m)/Math.abs(Math.cos(a)||1e-6),(H/2-m)/Math.abs(Math.sin(a)||1e-6)),ex=cx+Math.cos(a)*tt,ey=cy+Math.sin(a)*tt;
+   const rf=me&&!me.dead?me:(cam),dist=Math.round(Math.hypot(e.x-rf.x,e.y-rf.y)/20);
+   X.save();X.translate(ex,ey);const g=X.createRadialGradient(0,0,4,0,0,34+6*pu);g.addColorStop(0,'rgba(255,80,80,.6)');g.addColorStop(1,'rgba(255,80,80,0)');X.fillStyle=g;X.beginPath();X.arc(0,0,40,0,TAU);X.fill();
+   X.rotate(a);X.fillStyle='#ff5a5a';X.beginPath();X.moveTo(34,0);X.lineTo(22,-9);X.lineTo(22,9);X.closePath();X.fill();X.rotate(-a);
+   X.fillStyle='#1b2a55';X.beginPath();X.arc(0,0,21,0,TAU);X.fill();X.strokeStyle=(Math.floor(t*4)%2)?'#ff5a5a':'#5a8cff';X.lineWidth=3;X.stroke();X.font='800 18px sans-serif';X.textAlign='center';X.textBaseline='middle';X.fillText('🚔',0,1);X.textBaseline='alphabetic';X.restore();
+   X.font='800 12px "Manrope",sans-serif';X.textAlign='center';X.lineWidth=3;X.strokeStyle='rgba(8,10,18,.85)';X.fillStyle='#ffd0d0';const lab='Marica · '+dist+' m · '+it.n;const ly=clamp(ey+(ey<H/2?38:-32),20,H-8),lx=clamp(ex,90,W-90);X.strokeText(lab,lx,ly);X.fillText(lab,lx,ly);X.restore&&0;}}}
 function drawTunnelRoof(){
  const tn=LM.tunnel;if(!tn)return;const[ax,ay]=tn.a,[bx,by]=tn.b;const L=Math.hypot(bx-ax,by-ay),ang=Math.atan2(by-ay,bx-ax),w=tn.w,ov=tn.ov;
  X.save();X.translate(ax,ay);X.rotate(ang);
@@ -4659,7 +5061,7 @@ function inputVec(){
 function mkW(id){return{id,lvl:1,t:Math.random()*0.6,a:Math.random()*TAU,hits:new Map()};}
 function newPlayer(c){
  const C=CH[c],b=C.bonus;
- const p={local:true,c,x:0,y:0,fx:1,fy:0,mhpBase:100*(b.mhp||1),mhpAdd:0,spdBase:170*(b.spd||1),spdM:1,mightM:b.might||1,areaM:b.area||1,cdM:1,magM:1,armor:b.armor||0,regen:b.regen||0,extra:0,weapons:[mkW(C.weapon)],pass:{},relics:{},lootQ:[],luck:0,healRate:0,buffDmg:0,revAura:0,teamBuff:1,mt:null,projScale:1,projSpeed:1,pierceAdd:0,durM:1,crit:0,killHeal:0,kbM:1,shieldCd:0,kuglaT:0,xpMul:1,xpShare:0.25,lv:1,xp:0,pending:0,dead:false,inv:2,respawn:0,dmgDealt:0,moving:false,hurt:0};
+ const p={local:true,c,x:0,y:0,fx:1,fy:0,mhpBase:100*(b.mhp||1),mhpAdd:0,spdBase:170*(b.spd||1),spdM:1,mightM:b.might||1,areaM:b.area||1,cdM:1,magM:1,armor:b.armor||0,regen:b.regen||0,extra:0,weapons:[mkW(C.weapon)],pass:C.pass0?Object.assign({},C.pass0):{},relics:{},lootQ:[],luck:0,healRate:0,buffDmg:0,revAura:0,teamBuff:1,mt:null,projScale:1,projSpeed:1,pierceAdd:0,durM:1,crit:b.crit||0,killHeal:0,kbM:1,shieldCd:0,kuglaT:0,xpMul:1,xpShare:0.25,lv:1,xp:0,pending:0,dead:false,inv:2,respawn:0,dmgDealt:0,moving:false,hurt:0};
  p.hp=mhp(p);return p;
 }
 function mkRemote(peer){return{peer,local:false,n:'Igrač',c:'tresnjevka',h:false,x:0,y:0,tx:0,ty:0,fx:1,fy:0,hp:100,mh:100,lv:1,d:false,inGame:false,weapons:[],mightM:1,areaM:1,cdM:1,extra:0,init:false,moving:false,mvT:0};}
@@ -4673,7 +5075,7 @@ function updRemote(r,pr){
   if(Math.hypot(nx-r.tx,ny-r.ty)>0.5)r.mvT=0.25;
   r.tx=nx;r.ty=ny;r.init=true;
   r.fx=clamp(num(pr.fx,1),-1,1);r.fy=clamp(num(pr.fy,0),-1,1);
-  r.mh=Math.max(1,num(pr.mh,100));r.hp=clamp(num(pr.hp,100),0,r.mh);r.lv=clamp(num(pr.lv,1)|0,1,99999);{const wd=r.d;r.d=pr.d===1;if(r.d&&!wd&&r.inGame)bakeTomb(r.x,r.y);}
+  r.mh=Math.max(1,num(pr.mh,100));r.hp=clamp(num(pr.hp,100),0,r.mh);r.lv=clamp(num(pr.lv,1)|0,1,99999);{const wd=r.d,oa=r.ar|0;r.d=pr.d===1;r.ar=(r.d&&pr.ar)?(pr.ar|0):0;if(r.d&&!wd&&r.inGame&&!r.ar)bakeTomb(r.x,r.y);if(r.ar&&!oa&&r.inGame){try{_arrNotice(r);}catch(_e){}}}
   if(Array.isArray(pr.w)){const nw=[];for(const a of pr.w.slice(0,6)){if(!Array.isArray(a)||!WEAPONS[a[0]]||nw.find(w=>w.id===a[0]))continue;const w=r.weapons.find(x=>x.id===a[0])||mkW(a[0]);w.lvl=clamp(num(a[1],1)|0,1,MAXLV);nw.push(w);}r.weapons=nw;}
   r.um=clamp(num(pr.um,0),0,60);r.kt=pr.kt?1:0;r.cr=(Array.isArray(pr.cr)&&pr.cr.length===4&&pr.cr.every(Number.isFinite))?pr.cr.map(Number):null;r.crAt=nowMs();r.mm=Array.isArray(pr.mm)?pr.mm.filter(x=>typeof x==='string'||typeof x==='number').slice(0,8):null;{const hg=Array.isArray(pr.hg)?pr.hg:[0,''];const _n=clamp(num(hg[0],0)|0,0,1e6);if(r.hgN===undefined)r.hgN=_n;else if(_n!==r.hgN){r.hgN=_n;if(String(hg[1]||'')===nick&&me&&!me.dead&&screen==='playing')_remoteHeal();}}{const sy=Array.isArray(pr.sy)?pr.sy:[0,0],sn=clamp(num(sy[0],0)|0,0,1e6);if(r.sayN===undefined)r.sayN=sn;else if(sn!==r.sayN){r.sayN=sn;r.sayI=clamp(num(sy[1],0)|0,0,7);r.sayT=3.2;}}r.gxN=clamp(num(pr.gx,0),0,1e9);r.kl=clamp(num(pr.kl,0)|0,0,1e7);r.dd=clamp(num(pr.dd,0)|0,0,1e9);r.sp=Array.isArray(pr.sp)?[clamp(num(pr.sp[0],0),0,30),clamp(num(pr.sp[1],0),0,1),pr.sp[2]?1:0]:null;r.mt=(typeof pr.mt==='string'&&/^[A-Za-z0-9_-]{1,80}$/.test(pr.mt))?pr.mt:null;
   {const mn=Array.isArray(pr.mn)?pr.mn:[0,0];r.dogs=clamp(num(mn[0],0)|0,0,8);r.cat=num(mn[1],0)?1:0;const cp=clamp(num(pr.cp,0)|0,0,1e6);if(r.cpSeen===undefined)r.cpSeen=cp;r.cp=cp;}
@@ -4705,28 +5107,28 @@ function enemiesWithin(x,y,maxD){const a=[];const m=maxD*maxD;for(const e of ene
 function hitEnemy(e,dmg,o,dx,dy,kb,q){
  if(e.dying)return;
  const T=ET[e.type];const d=Math.hypot(dx,dy)||1;const k=(kb||60)*T.kb*(o.kbM||1);
- e.kx+=dx/d*k;e.ky+=dy/d*k;if(!q)e.flash=0.12;
+ e.kx+=dx/d*k;e.ky+=dy/d*k;if(!q){e.flash=0.12;e.fr=!_dmgNum;}
  if(!o.local)return;
- let amt=dmg*o.mightM*(o===me?(me.teamBuff||1)*(me.boostT>0?1.3:1)*(me.pljT>0?1.5:1):1);const crit=o.crit&&Math.random()<o.crit;if(crit)amt*=2;if(o===me&&!q&&parts.length<380){parts.push({x:e.x+rnd(-5,5),y:e.y-T.r*0.4,vx:rnd(-80,80),vy:rnd(-110,-30),life:0.18,max:0.18,c:crit?'#ffd34a':'#fff6e0',r:crit?3:2});}
+ let amt=dmg*o.mightM*(o===me?(me.teamBuff||1)*(me.boostT>0?1.3:1)*(me.pljT>0?1.5:1):1);const crit=o.crit&&Math.random()<o.crit;if(crit)amt*=2;if(T.veh&&o.vehM)amt*=1+Math.min(100,o.vehM)/100;if(o===me&&!q&&parts.length<380){parts.push({x:e.x+rnd(-5,5),y:e.y-T.r*0.4,vx:rnd(-80,80),vy:rnd(-110,-30),life:0.18,max:0.18,c:crit?'#ffd34a':'#fff6e0',r:crit?3:2});}
  e.hp-=amt;if(o===me){me.dmgDealt+=amt;if(e.hp<=0&&me.killHeal&&Math.random()<me.killHeal){me.hp=Math.min(mhp(me),me.hp+1);if(texts.length<70)texts.push({x:me.x,y:me.y-30,v:'+1',life:0.6,heal:1});}}
- if(o===me&&texts.length<70)texts.push({x:e.x+rnd(-6,6),y:e.y-T.r,v:Math.max(1,Math.round(amt))+(crit?'!':''),life:crit?0.8:0.6,max:crit?0.8:0.6,crit,bleed:q?1:0});
+ if(o===me&&_dmgNum&&texts.length<70)texts.push({x:e.x+rnd(-6,6),y:e.y-T.r,v:Math.max(1,Math.round(amt))+(crit?'!':''),life:crit?0.8:0.6,max:crit?0.8:0.6,crit,bleed:q?1:0});
  if(o===me){if(e.hp<=0){me.kills=(me.kills||0)+1;try{_tkAdd();}catch(_e){}addShake(e.type>=4?3:0.9);SFX.play('kill');}else if(!q)SFX.play('hit');}
  if(isHost){if(e.hp<=0)killEnemy(e);}
  else{dmgBuf.set(e.id,(dmgBuf.get(e.id)||0)+amt);if(e.hp<=0)e.dying=nowMs();}
 }
-function deathFx(e){
+function deathFx(e){try{_bossDefeat(e);}catch(_x){}try{_arrOnKill(e);}catch(_x){}
  {const n=e.type>=4?9:3+((e.id*7)%3);for(let i=0;i<n;i++){const a=Math.random()*TAU,d=rnd(0,ET[e.type].r*1.3);blood.push({x:e.x+Math.cos(a)*d,y:e.y+Math.sin(a)*d*0.7+ET[e.type].r*0.5,r:rnd(1.6,e.type>=4?6:3.8),t:nowMs(),c:ET[e.type].boss?'#15151b':'#5a0d18'});}while(blood.length>420)blood.shift();if(ET[e.type].boss)addShake(14);}
  const T=ET[e.type];const n=Math.min(ET[e.type].boss?40:e.type>=4?20:7,Math.max(0,372-parts.length));
  const COL=['#8fb4e0','#8a6a3e','#6a5844','#2a4aa0','#2b303c','#eef1f5','#5d5648','#222c46','#3a3f4c','#555b6a'][e.type]||'#9a2a44';
  for(let i=0;i<n;i++){const a=Math.random()*TAU,s=rnd(30,120)*(e.type>=4?1.6:1)*(ET[e.type].boss?1.8:1);const c=ET[e.type].boss?(i%3===0?'#ff9a3a':i%3===1?'#2a2a30':'#eef1f5'):i%3===0?'#9a2a44':i%3===1?COL:(e.type===4?'#e9c92a':COL);parts.push({x:e.x,y:e.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rnd(0.3,0.7),max:0.7,c,r:rnd(1.5,3.5)*(T.r/12)});}
- if(ET[e.type].boss){fxs.push({k:'boom',x:e.x,y:e.y,R:230,life:0.6,max:0.6});fxs.push({k:'wave',x:e.x,y:e.y,R:360,life:0.7,max:0.7,c:'255,170,80'});blood.push({x:e.x,y:e.y+10,r:38,t:nowMs(),c:'#0c0c10'},{x:e.x+22,y:e.y+4,r:22,t:nowMs(),c:'#15151b'});banner(e.type===10?'Ministar poražen!':'Marica poražena!');}
+ if(ET[e.type].boss){fxs.push({k:'boom',x:e.x,y:e.y,R:230,life:0.6,max:0.6});fxs.push({k:'wave',x:e.x,y:e.y,R:360,life:0.7,max:0.7,c:'255,170,80'});blood.push({x:e.x,y:e.y+10,r:38,t:nowMs(),c:'#0c0c10'},{x:e.x+22,y:e.y+4,r:22,t:nowMs(),c:'#15151b'});{const _m=_bossMsg(e);if(_m)banner(_m);}}
  else if(e.type===4&&fxs.length<50)fxs.push({k:'wave',x:e.x,y:e.y,R:70,life:0.3,max:0.3,c:'233,201,42'});
 }
 function addGem(id,x,y,v){if(gems.size>700){const k=gems.keys().next().value;gems.delete(k);}gems.set(id,{id,x,y,v,pull:false,born:nowMs(),exp:(v===-2||v===-5||v===-3)?nowMs()+130000:0});}
 function killEnemy(e){
- enemies.delete(e.id);G.k++;deathFx(e);
+ enemies.delete(e.id);G.k++;deathFx(e);try{_birSplit(e);}catch(_e){console.error('split',_e);}
  const T=ET[e.type];let v=T.xp;
- if(e.type===10)v=-5;else if(ET[e.type].boss)v=-2;else if(e.type===4&&Math.random()<0.15)v=-1;else if(Math.random()<0.007)v=-1;else if(Math.random()<0.004)v=-4;
+ if(e.type===10)v=-5;else if(ET[e.type].boss&&!ET[e.type].kid)v=-2;else if(e.type===4&&Math.random()<0.15)v=-1;else if(Math.random()<0.007)v=-1;else if(Math.random()<0.004)v=-4;
  if(v===-1&&Math.random()<0.2)v=-6;
  const gid=HS.nid++;const gp=nearestWalkable(e.x,e.y);addGem(gid,gp.x,gp.y,v);
  HS.killBuf.push(e.id,gid,Math.round(gp.x),Math.round(gp.y),v);
@@ -4740,7 +5142,7 @@ function pickType(m){
  let s=w.reduce((a,b)=>a+b,0),r=Math.random()*s;for(let i=0;i<w.length;i++){r-=w[i];if(r<=0)return i;}return 0;
 }
 function spawnEnemy(type,x,y){
- const id=HS.nid++;const hp=Math.round(ET[type].hp*hpMul(G.t,np())*(type===5?(1+HS.bosses*0.6):1));
+ const id=HS.nid++;const hp=Math.round(ET[type].hp*hpMul(G.t,np())*(type===5||type===11||type===12?(1+HS.bosses*0.6):type===10?(1+0.6*(_minNow()-1)):1));
  const e=mkEnemy(id,type,x,y,hp);enemies.set(id,e);HS.spawnBuf.push(id,type,Math.round(x),Math.round(y),hp);return e;
 }
 function ringAround(p,minD,maxD){const a=Math.random()*TAU,d=rnd(minD,maxD);return{x:p.x+Math.cos(a)*d,y:p.y+Math.sin(a)*d};}
@@ -4758,8 +5160,9 @@ function hostTick(dt){
    banner('Racija!');SFX.play('whistle'); }
   if(G.t>=(HS.nextChest||60)){HS.nextChest=G.t+rnd(55,90);let nc=0;for(const g of gems.values())if(g.v===-3)nc++;
    if(nc<3){const p=alive[(Math.random()*alive.length)|0];const sp=spawnPoint(p,1000,2000);const gp=nearestWalkable(sp.x,sp.y);const gid=HS.nid++;addGem(gid,gp.x,gp.y,-3);HS.killBuf.push(-1,gid,Math.round(gp.x),Math.round(gp.y),-3);}}
-  if(G.t>=HS.nextMin){HS.nextMin+=1500;const p=alive[(Math.random()*alive.length)|0];const pos=spawnPoint(p,950,1250);spawnEnemy(10,pos.x,pos.y);HS.bosses++;banner('Stigao je Ministar!');bossEntrance();SFX.play('siren');}
-  if(G.t>=HS.nextBoss){HS.nextBoss+=180;const p=alive[(Math.random()*alive.length)|0];const pos=spawnPoint(p,950,1250);spawnEnemy(5,pos.x,pos.y);HS.bosses++;banner('Stigla je Marica!');bossEntrance();SFX.play('siren');}
+  if(G.t>=HS.nextMin){HS.nextMin+=600;const p=alive[(Math.random()*alive.length)|0];const pos=spawnPoint(p,950,1250);spawnEnemy(10,pos.x,pos.y);HS.bosses++;banner('Stigao je Ministar!');bossEntrance();SFX.play('siren');}
+  if(G.t>=(HS.nextBir||(HS.nextBir=1920))){HS.nextBir+=900;const p=alive[(Math.random()*alive.length)|0];const pos=spawnPoint(p,950,1250);spawnEnemy(12,pos.x,pos.y);HS.bosses++;banner('Stigla je Birokracija!');bossEntrance();SFX.play('siren');}
+  if(G.t>=HS.nextBoss){HS.nextBoss+=180;const p=alive[(Math.random()*alive.length)|0];const pos=spawnPoint(p,950,1250);const _rt=_robotaxiRoll();spawnEnemy(_rt?11:5,pos.x,pos.y);HS.bosses++;banner(_rt?'Stigao je Robotaxi!':'Stigla je Marica!');bossEntrance();SFX.play('siren');}
   // recycle enemies left far behind
   for(const e of enemies.values()){
    if(e.dying)continue;let bd=1e18;for(const p of alive){const d=(p.x-e.x)**2+(p.y-e.y)**2;if(d<bd)bd=d;}
@@ -4772,7 +5175,7 @@ function hostTick(dt){
   if(HS.allDeadT>1.5&&G.st==='playing'){G.st='over';sendGamePresence();sendLobbyPresence();showOver();}
  }
 }
-function resetHostDirector(){HS.nextTram=25;G.tr=null;HS.spawnT=0;HS.nextWave=70;HS.nextBoss=180;HS.nextMin=1500;HS.nextChest=60;HS.nextLull=45;HS.lullEnd=0;HS.bosses=0;HS.spawnBuf.length=0;HS.killBuf.length=0;HS.syncIdx=0;HS.allDeadT=0;HS.tFree=0;}
+function resetHostDirector(){HS.nextTram=25;G.tr=null;HS.spawnT=0;HS.nextWave=70;HS.nextBoss=180;HS.nextBir=1920;HS.nextMin=1500;HS.nextChest=60;HS.nextLull=45;HS.lullEnd=0;HS.bosses=0;HS.spawnBuf.length=0;HS.killBuf.length=0;HS.syncIdx=0;HS.allDeadT=0;HS.tFree=0;}
 
 /* ---------------- weapons ---------------- */
 let MINESEQ=0;
@@ -4787,6 +5190,9 @@ const WU={
   for(let i=0;i<n;i++){const b=a+(i-(n-1)/2)*0.035;projs.push({k:'bolt',x:o.x-Math.cos(a)*i*26,y:o.y-Math.sin(a)*i*26,vx:Math.cos(b)*1000,vy:Math.sin(b)*1000,dmg:s.dmg,p:s.p,life:1.0,r:6,o,hit:new Set(),big:1});}},
  vejp(o,w,dt){_wuVejp(o,w,dt);},
  maceta(o,w,dt){_wuMaceta(o,w,dt);},
+ srp(o,w,dt){_wuMaceta(o,w,dt,'srp');},
+ pisanje(o,w,dt){_wuPisanje(o,w,dt);},
+ kljucanje(o,w,dt){_wuKljucanje(o,w,dt);},
  petarde(o,w,dt){_wuPetarde(o,w,dt);},
  bombe(o,w,dt){w.t-=dt;if(w.t>0)return;const s=ws('bombe',w.lvl);w.t=s.cd*o.cdM;const list=enemiesWithin(o.x,o.y,420);
   for(let i=0;i<s.n+o.extra;i++){let tx,ty;if(list.length){const e=list[(Math.random()*list.length)|0];tx=e.x;ty=e.y;}else{const a=Math.random()*TAU;tx=o.x+Math.cos(a)*rnd(120,260);ty=o.y+Math.sin(a)*rnd(120,260);}
@@ -4887,6 +5293,9 @@ function weaponIcon(id){
   case 'mina':g.fillStyle='#2b2f26';g.beginPath();g.ellipse(32,40,22,12,0,0,TAU);g.fill();g.fillStyle='#4a5140';g.beginPath();g.ellipse(32,36,22,12,0,0,TAU);g.fill();g.fillStyle='#5d6652';g.beginPath();g.ellipse(32,35,13,7,0,0,TAU);g.fill();g.fillStyle='#ff3b3b';g.beginPath();g.arc(32,35,3.4,0,TAU);g.fill();g.fillStyle='#8a927e';for(const x of[12,22,42,52])g.fillRect(x,30,3,3);break;
   case 'vejp':RR(14,10,22,46,9,'#2b2f3a');RR(16,14,6,38,3,'rgba(255,255,255,.18)');RR(24,22,9,6,2,'#4dd2ff');RR(26,0,10,12,3,'#7b8392');g.fillStyle='rgba(240,240,250,.9)';for(const[cx,cy,r] of[[44,16,8],[52,8,6],[48,26,5],[56,18,4]]){g.beginPath();g.arc(cx,cy,r,0,TAU);g.fill();}break;
   case 'maceta':g.save();g.translate(32,32);g.rotate(0.75);P([[-6,-28],[7,-26],[10,6],[-6,8]],'#b9c3d0');RR(-3,-26,2,34,1,'rgba(255,255,255,.55)');RR(-4,8,8,4,1,'#d6a040');RR(-3,12,6,16,2,'#4a2f1d');g.restore();break;
+  case 'kljucanje':for(const[x,y,r,a] of[[20,44,13,.9],[34,32,15,.75],[46,20,12,.6],[30,48,10,.5]]){g.fillStyle='rgba(215,235,210,'+a+')';g.beginPath();g.arc(x,y,r,0,TAU);g.fill();}g.fillStyle='#ff7a2a';g.beginPath();g.arc(12,52,3,0,TAU);g.fill();break;
+  case 'pisanje':g.strokeStyle='#e8c82a';g.lineWidth=7;g.lineCap='round';g.beginPath();g.moveTo(8,46);g.bezierCurveTo(22,6,46,6,56,46);g.stroke();g.strokeStyle='#fff3a0';g.lineWidth=2.2;g.stroke();g.fillStyle='#e8c82a';for(const[x,y,r] of[[52,53,3],[59,44,2.4],[45,55,2.2]]){g.beginPath();g.arc(x,y,r,0,TAU);g.fill();}g.fillStyle='rgba(232,200,40,.55)';g.beginPath();g.ellipse(50,58,12,4,0,0,TAU);g.fill();break;
+  case 'srp':g.save();g.translate(32,34);RR(-3,-2,6,30,2,'#5a3a22');g.fillStyle='#c9d2dd';g.beginPath();g.moveTo(-1,-3);g.quadraticCurveTo(-6,-30,22,-26);g.quadraticCurveTo(8,-22,5,-9);g.quadraticCurveTo(4,-3,3,-3);g.closePath();g.fill();g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=1.5;g.beginPath();g.moveTo(-1,-9);g.quadraticCurveTo(-1,-27,19,-25);g.stroke();g.restore();break;
   case 'petarde':for(const[x,y,a] of[[16,36,-0.3],[30,32,0.1],[44,38,0.4]]){g.save();g.translate(x,y);g.rotate(a);RR(-5,-14,10,28,3,'#d6322f');RR(-5,-6,10,4,0,'#ffd23f');RR(-5,0,10,2,0,'#fff3d0');g.strokeStyle='#3a2a1a';g.lineWidth=1.6;g.beginPath();g.moveTo(0,-14);g.quadraticCurveTo(3,-19,7,-20);g.stroke();g.fillStyle='#ffd36a';g.beginPath();g.arc(7,-20,2.6,0,TAU);g.fill();g.restore();}break;
   case 'bombe':g.fillStyle='#4f6a3a';g.beginPath();g.ellipse(30,38,15,18,0,0,TAU);g.fill();g.strokeStyle='#3a5029';g.lineWidth=2;for(const y of[28,36,44])g.beginPath(),g.moveTo(16,y),g.lineTo(44,y),g.stroke();for(const x of[24,32,38])g.beginPath(),g.moveTo(x,22),g.lineTo(x,54),g.stroke();RR(24,14,12,8,2,'#9aa0aa');RR(34,12,16,4,2,'#9aa0aa');g.strokeStyle='#c9cdd4';g.beginPath();g.arc(20,14,5,0,TAU);g.stroke();break;
   case 'bacac':RR(6,16,16,36,7,'#b33a2e');RR(8,18,4,30,2,'rgba(255,255,255,.25)');g.strokeStyle='#2b2d33';g.lineWidth=3;g.beginPath();g.moveTo(14,16);g.quadraticCurveTo(20,6,34,24);g.stroke();RR(28,22,22,7,2,'#4a4d55');P([[50,20],[62,14],[60,26],[62,38],[50,32]],'#ff8a2a');P([[50,23],[58,20],[56,26],[58,32],[50,29]],'#ffd36a');break;
@@ -4922,6 +5331,7 @@ function genOptions(){
  for(const w of me.weapons)if(w.lvl<MAXLV)pool.push({t:'w',id:w.id,wg:3});
  if(me.weapons.length<(me.slots||3))for(const id in WEAPONS)if(!me.weapons.find(w=>w.id===id))pool.push({t:'nw',id,wg:1.4*RARITY[WEAPONS[id].r||0].w});
  const mp=inGameRemotes().length>0;for(const id in PASSIVES){const P=PASSIVES[id];if(P.mp&&!mp)continue;if(!P.max||(me.pass[id]||0)<P.max)pool.push({t:'p',id,wg:P.wg||(P.mp?0.8:1.1)});}
+ if(me.c==='gajnice'&&(me.pass.flase||0)<6)pool.push({t:'p',id:'flase',wg:2.2});
  const out=[];
  while(out.length<3&&pool.length){const s=pool.reduce((a,b)=>a+b.wg,0);let r=Math.random()*s;let i=0;for(;i<pool.length;i++){r-=pool[i].wg;if(r<=0)break;}const o=pool.splice(Math.min(i,pool.length-1),1)[0];if(o.t==='p')o.rar=PASSIVES[o.id].fixRar||rollRarity();out.push(o);}
  if(out.length>=3&&!out.some(o=>o.t==='p')){const pl=pool.filter(o=>o.t==='p');if(pl.length){const sm=pl.reduce((a,b)=>a+b.wg,0);let r=Math.random()*sm,pk=pl[pl.length-1];for(const o of pl){r-=o.wg;if(r<=0){pk=o;break;}}pk.rar=PASSIVES[pk.id].fixRar||rollRarity();out[out.length-1]=pk;}}
@@ -5004,7 +5414,7 @@ function chooseOpt(i){
 }
 
 /* ---------------- game flow ---------------- */
-function clearWorld(){eprojs.length=0;bloodClear();ambReset();shake=0;enemies.clear();gems.clear();projs=[];pools=[];fxs=[];texts=[];parts=[];picked.clear();dmgBuf.clear();pickBuf=[];}
+function clearWorld(){try{_PEE.length=0;_BOT.length=0;_SMK.length=0;}catch(_e){}eprojs.length=0;bloodClear();ambReset();shake=0;enemies.clear();gems.clear();projs=[];pools=[];fxs=[];texts=[];parts=[];picked.clear();dmgBuf.clear();pickBuf=[];}
 function startPlaying(dropIn){
  amb=null;nextAmb=Math.max(75,G.t+30);msK=-1;bossAlert=0;ghostHp=1;clearWorld();me=newPlayer(charId);
  const mates=inGameRemotes().filter(r=>!r.d);
@@ -5029,7 +5439,7 @@ function showOver(){try{_tkFlush();}catch(_e){}
  const kills=G.k;
  {const box=$('#overStats');box.textContent='';for(const[v,l] of[[fmtTime(G.t),'izdržali ste'],[String(kills),'pobijeno'],[String(me?me.lv:1),'tvoja razina'],[String(me?Math.round(me.dmgDealt):0),'tvoja šteta']]){const d=document.createElement('div');d.className='stat';const b=document.createElement('b');b.textContent=v;const sp=document.createElement('span');sp.textContent=l;d.append(b,sp);box.appendChild(d);}}
 {const box=$('#overTeam');box.textContent='';const rows=[];if(me)rows.push({n:nick,c:charId,lv:me.lv,kl:me.kills||0,dd:Math.round(me.dmgDealt||0),w:me.weapons,me:1});for(const r of inGameRemotes())rows.push({n:r.n,c:r.c,lv:r.lv||1,kl:r.kl||0,dd:r.dd||0,w:r.weapons||[]});
-  rows.sort((a,b)=>b.dd-a.dd);if(rows.length>1||true)for(const q of rows){const d=document.createElement('div');d.className='pr'+(q.me?' me':'');const nm=document.createElement('div');nm.className='nm';nm.textContent=q.n;const sm=document.createElement('small');sm.textContent=(CH[q.c]?CH[q.c].name||'':'')+', razina '+q.lv;nm.appendChild(sm);
+  rows.sort((a,b)=>b.kl-a.kl||b.dd-a.dd);let _rk=0;if(rows.length>1||true)for(const q of rows){const _rank=_rk++;const d=document.createElement('div');d.className='pr'+(q.me?' me':'');const nm=document.createElement('div');nm.className='nm';nm.textContent=(['🥇','🥈','🥉'][_rank]||(_rank+1)+'.')+' '+q.n;const sm=document.createElement('small');sm.textContent=(CH[q.c]?CH[q.c].name||'':'')+', razina '+q.lv;nm.appendChild(sm);
    const nu=document.createElement('div');nu.className='num';nu.textContent=q.kl+' ubojstava, '+q.dd+' štete';const ws=document.createElement('div');ws.className='ws';for(const w of q.w){const im=document.createElement('img');im.src=weaponIcon(w.id).toDataURL();im.alt=WEAPONS[w.id].name;im.title=WEAPONS[w.id].name+' '+w.lvl;ws.appendChild(im);}d.append(nm,nu,ws);box.appendChild(d);}}
  refreshOverButtons();$('#over').hidden=false;$('#quit').hidden=true;$('#muteBtn').hidden=true;
 }
@@ -5234,6 +5644,7 @@ function lightPass(L,T,R,B,t,shx,shy){
  if(me&&!me.dead)spr(SPR_L,me.x,me.y-10,300,0.9);
  for(const r of remotes.values())if(r.inGame&&!r.d)spr(SPR_L,r.x,r.y-10,190,0.7);
  for(const e of enemies.values())if(ET[e.type].boss&&!e.dying)spr(SPR_L,e.x,e.y,230,0.6);
+ {let _en=0;for(const e of enemies.values()){if(e.dying||_en>110)continue;if(e.x<L-90||e.x>R+90||e.y<T-90||e.y>B+90)continue;_en++;const _et=ET[e.type];spr(SPR_L,e.x,e.y-_et.r*0.3,_et.r*(_et.boss?3.6:5)+38,_et.boss?0.5:0.34);}}
  for(const f of fxs){const a=f.life/f.max;if(f.k==='muz')spr(SPR_L,f.x,f.y,170,a);else if(f.k==='boom')spr(SPR_L,f.x,f.y,f.R*1.8,0.9*a);else if(f.k==='zap')spr(SPR_L,f.x,f.y,f.R*1.5,a);else if(f.k==='fw')spr(SPR_L,f.x,f.y,f.R*2.2,0.8*a);}
  for(const p of pools){if(p.k==='heal')spr(SPR_L,p.x,p.y,260,0.7);else if(p.k!=='poop')spr(SPR_L,p.x,p.y,p.R*1.4+60,0.55);}
  {let nb=0;for(const p of projs){if(p.k==='rkt')spr(SPR_L,p.x,p.y,150,0.7);else if(p.k==='bolt'&&nb<24){nb++;spr(SPR_L,p.x,p.y,70,0.4);}}}
@@ -5660,11 +6071,12 @@ function update(dt){
    let dx=gx-e.x,dy=gy-e.y,d=Math.hypot(dx,dy)||1;const _fl=bt.kt>0&&(e.x-bt.x)*(e.x-bt.x)+(e.y-bt.y)*(e.y-bt.y)<(KT_R+30)*(KT_R+30);if(_fl){dx=e.x-bt.x;dy=e.y-bt.y;d=Math.hypot(dx,dy)||1;}if(e.type===5){const ta=Math.atan2(dy,dx),a0=e.ang===undefined?ta:e.ang;e.ang=a0+Math.atan2(Math.sin(ta-a0),Math.cos(ta-a0))*Math.min(1,dt*3.5);}let v=T.spd*sm*dt*((e.slowT&&e.slowT>now)?(e.slowF||0.45):1)*(_fl?(T.boss?1.1:1.4):1);e.dir=(bt.x-e.x)<0?(_fl?1:-1):(_fl?-1:1);const dT=Math.sqrt(bd);
    if(T.ranged){if(dT<240)v=-v*0.8;else if(dT<330)v=0;e.shootT=(e.shootT===undefined?1+((e.id*37)%20)/10:e.shootT)-dt;if(e.shootT<=0&&dT<520){e.shootT=2.6;const a=Math.atan2(bt.y-e.y,bt.x-e.x);if(me&&(me.x-e.x)**2+(me.y-e.y)**2<700*700)SFX.play('zap');eprojs.push({x:e.x,y:e.y-8,vx:Math.cos(a)*270,vy:Math.sin(a)*270,life:2.4,dmg:T.dmg});}}
    if(T.bags){if(dT<300)v=-v*0.5;else if(dT<440)v=0;e.bagT=(e.bagT===undefined?3:e.bagT)-dt;
-    if(e.bagPhase===1){e.wind=(e.wind||0)+dt;if(e.wind>=0.9){e.bagPhase=0;e.wind=0;e.bagT=rnd(4,5.5);const a=Math.atan2(bt.y-e.y,bt.x-e.x);for(let i=-1;i<=1;i++){const b=a+i*0.3;eprojs.push({x:e.x,y:e.y-30,vx:Math.cos(b)*250,vy:Math.sin(b)*250,life:3.2,dmg:T.dmg*0.75,bag:1,rot:Math.random()*TAU});}if(me&&(me.x-e.x)**2+(me.y-e.y)**2<900*900){SFX.play('throw');addShake(3);}}}
+    if(e.bagPhase===1){e.wind=(e.wind||0)+dt;if(e.wind>=0.9){e.bagPhase=0;e.wind=0;e.bagT=rnd(4,5.5);const a=Math.atan2(bt.y-e.y,bt.x-e.x);for(let i=-1;i<=1;i++){const b=a+i*0.3;eprojs.push({x:e.x,y:e.y-30,vx:Math.cos(b)*250,vy:Math.sin(b)*250,life:3.2,dmg:T.dmg*0.75*(1+0.2*(_minN(e)-1)),bag:1,sz:1.9+0.2*(_minN(e)-1),rot:Math.random()*TAU});}if(me&&(me.x-e.x)**2+(me.y-e.y)**2<900*900){SFX.play('throw');addShake(3);}}}
     else if(e.bagT<=0&&dT<760){e.bagPhase=1;e.wind=0;}}
+   if(T.paper)_paperAI(e,dt,bt,dT);
    if(T.charge){e.cd=(e.cd===undefined?2+((e.id*13)%30)/10:e.cd)-dt;if(e.cd<=0&&dT<460){e.cd=4.5;e.chg=0.6;}if(e.chg>0){e.chg-=dt;v*=3.2;}}
    if(T.zig){const z=Math.sin(now/180+e.id)*0.9;const ox=-dy/d*z*v,oy=dx/d*z*v;tryMove(e,ox,oy,er);}
-   if(T.ghost){e.x+=dx/d*v;e.y+=dy/d*v;}else tryMove(e,dx/d*v,dy/d*v,er);}
+   if(T.robo){_roboStep(e,dt,bt,16);}else if(T.ghost){e.x+=dx/d*v;e.y+=dy/d*v;}else tryMove(e,dx/d*v,dy/d*v,er);}
   if(T.ghost){e.x+=e.kx*dt;e.y+=e.ky*dt;}else tryMove(e,e.kx*dt,e.ky*dt,er);{const wv=windVel()*Math.max(0.35,Math.min(1,T.kb));if(wv){if(T.ghost)e.x+=wv*dt;else tryMove(e,wv*dt,0,er);}}const kd=Math.exp(-9*dt);e.kx*=kd;e.ky*=kd;
   if(e.cx||e.cy){const f=Math.min(1,dt*5);e.x+=e.cx*f;e.y+=e.cy*f;e.cx-=e.cx*f;e.cy-=e.cy*f;if(Math.abs(e.cx)<0.3&&Math.abs(e.cy)<0.3)e.cx=e.cy=0;}
   e.flash-=dt;
@@ -5675,9 +6087,9 @@ function update(dt){
 
  // contact damage
  if(me&&!me.dead&&screen==='playing'&&me.inv<=0){
-  let worst=0;const dm=dmgMul(G.t);
-  forEnemiesIn(me.x,me.y,70,e=>{const r=ET[e.type].r+12;if((e.x-me.x)**2+(e.y-me.y)**2<r*r)worst=Math.max(worst,ET[e.type].dmg*dm);});
-  if(worst>0){if(shieldBlock()){}else{me.hp-=dmgIn()*Math.max(1,worst-me.armor);me.inv=0.45;me.hurt=0.2;if(me.hp<=0)dieMe();}}
+  let worst=0,_ma=null;const dm=dmgMul(G.t);
+  forEnemiesIn(me.x,me.y,70,e=>{const r=ET[e.type].r+12;if((e.x-me.x)**2+(e.y-me.y)**2<r*r)(e.type===5||e.type===11)&&(_ma=e),worst=Math.max(worst,ET[e.type].dmg*dm*(e.rs===1?1+e.sp/420:1)*(e.type===10?1+0.2*(_minN(e)-1):1));});
+  if(worst>0){if(shieldBlock()){}else{me.hp-=dmgIn()*Math.max(1,worst-me.armor);me.inv=0.45;me.hurt=0.2;if(_ma&&me.hp>0&&Math.random()<0.05&&_arrest(_ma)){}else if(me.hp<=0)dieMe();}}
  }
 
  // tramvaj
@@ -5696,7 +6108,7 @@ function update(dt){
  if(me&&me.boostT>0){me.boostT-=dt;if(Math.random()<dt*30&&parts.length<380)parts.push({x:me.x+rnd(-10,10),y:me.y-rnd(0,30),vx:rnd(-30,30),vy:rnd(-80,-20),life:0.4,max:0.4,c:'#ffffff',r:1.8});}
  // neprijateljski projektili
  for(let i=eprojs.length-1;i>=0;i--){const q=eprojs[i];q.x+=q.vx*dt;q.y+=q.vy*dt;q.life-=dt;if(q.bag)q.rot+=dt*7;
-  if(me&&!me.dead&&screen==='playing'&&me.inv<=0&&(me.x-q.x)**2+(me.y-q.y-8)**2<18*18){if(shieldBlock()){eprojs.splice(i,1);continue;}me.hp-=dmgIn()*Math.max(1,q.dmg*dmgMul(G.t)-me.armor);me.inv=0.35;me.hurt=0.25;addShake(4);eprojs.splice(i,1);if(me.hp<=0)dieMe();continue;}
+  if(me&&!me.dead&&screen==='playing'&&me.inv<=0&&(me.x-q.x)**2+(me.y-q.y-8)**2<(18*(q.sz||1))**2){if(shieldBlock()){eprojs.splice(i,1);continue;}me.hp-=dmgIn()*Math.max(1,q.dmg*dmgMul(G.t)-me.armor);me.inv=0.35;me.hurt=0.25;addShake(4);eprojs.splice(i,1);if(me.hp<=0)dieMe();continue;}
   if(me&&!me.dead){const sw=me.weapons.find(w=>w.id==='smrad');if(sw&&sw.R&&(q.x-me.x)**2+(q.y-me.y)**2<sw.R*sw.R&&Math.random()<dt*2.2){for(let k=0;k<7;k++)parts.push({x:q.x,y:q.y,vx:rnd(-70,70),vy:rnd(-70,70),life:0.4,max:0.4,c:'#8fbd42',r:2.6});eprojs.splice(i,1);continue;}}
   if(me&&me.intercept){let hit=false;for(const p of projs){if(p.o!==me||(p.k!=='bolt'&&p.k!=='rkt'))continue;{const sx=p.vx*dt,sy=p.vy*dt,L2=sx*sx+sy*sy,ax=q.x-(p.x-sx),ay=q.y-(p.y-sy),u=L2>1e-6?clamp((ax*sx+ay*sy)/L2,0,1):1,cx=ax-sx*u,cy=ay-sy*u;if(cx*cx+cy*cy<26*26){hit=true;break;}}}if(!hit){const bw=me.weapons.find(w=>w.id==='bodezi');if(bw&&bw.n){for(let bi=0;bi<bw.n;bi++){const ba=bw.a+bi/bw.n*TAU,bx=me.x+Math.cos(ba)*bw.R,by=me.y+Math.sin(ba)*bw.R;if((q.x-bx)**2+(q.y-by)**2<22*22){hit=true;break;}}}}if(hit){for(let k=0;k<6;k++)parts.push({x:q.x,y:q.y,vx:rnd(-120,120),vy:rnd(-120,120),life:0.25,max:0.25,c:'#e7c2ff',r:2.2});eprojs.splice(i,1);continue;}}
   if(q.life<=0||!walkable(q.x,q.y))eprojs.splice(i,1);}
@@ -5776,7 +6188,7 @@ function updParticles(dt){for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.
 function collect(g){
  if(g.v===-6){SFX.play('heal');me.hp=Math.min(mhp(me),me.hp+mhp(me)*0.65);texts.push({x:me.x,y:me.y-30,v:'+sarma!',life:1.1,heal:1});for(let i=0;i<14&&parts.length<380;i++){const a=Math.random()*TAU,s=rnd(40,140);parts.push({x:me.x,y:me.y-10,vx:Math.cos(a)*s,vy:Math.sin(a)*s-30,life:0.6,max:0.6,c:Math.random()<0.5?'#a8d65a':'#fff3b0',r:2});}return;}
  if(g.v===-1){SFX.play('heal');me.hp=Math.min(mhp(me),me.hp+mhp(me)*0.3);texts.push({x:me.x,y:me.y-30,v:'+štrukli',life:0.9,heal:1});return;}
- if(g.v===-4){SFX.play('boost');me.boostT=rnd(3,5);banner('Sumnjiva vrećica! Sve brže, sve jače, a udarci manje bole.');addShake(3);for(let i=0;i<18;i++){const a=Math.random()*TAU,s=rnd(60,200);parts.push({x:me.x,y:me.y-12,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:0.5,max:0.5,c:'#ffffff',r:2.2});}return;}
+ if(g.v===-4){try{_bagPick();}catch(_e){}SFX.play('boost');me.boostT=rnd(3,5);banner('Sumnjiva vrećica! Sve brže, sve jače, a udarci manje bole.');addShake(3);for(let i=0;i<18;i++){const a=Math.random()*TAU,s=rnd(60,200);parts.push({x:me.x,y:me.y-12,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:0.5,max:0.5,c:'#ffffff',r:2.2});}return;}
  if(g.v===-3){SFX.play('chest');me.pending++;banner('Škrinja: nova razina!');addShake(3);for(let i=0;i<14;i++){const a=i/14*TAU;parts.push({x:g.x,y:g.y,vx:Math.cos(a)*150,vy:Math.sin(a)*150,life:0.45,max:0.45,c:'#bfe3ff',r:2.4});}return;}
  if(g.v===-5){SFX.play('chest');for(let i=0;i<3;i++)me.lootQ.push('legend');banner('Lopovski sanduk! Tri izbora legendarnog plijena.');addShake(8);for(let i=0;i<36&&parts.length<380;i++){const a=i/36*TAU,sp=rnd(140,300);parts.push({x:g.x,y:g.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:0.7,max:0.7,c:i%3?'#ffd95a':'#ffffff',r:2.6});}fxs.push({k:'wave',x:g.x,y:g.y,R:220,life:0.6,max:0.6,c:'255,210,110'});return;}
  if(g.v===-2){SFX.play('chest');me.lootQ.push(Math.random()<0.35+(me.luck||0)*2?'epic':'rare');banner('Zapljena iz Marice!');addShake(6);for(let i=0;i<26&&parts.length<380;i++){const a=i/26*TAU,sp=rnd(120,240);parts.push({x:g.x,y:g.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:0.6,max:0.6,c:i%2?'#ffd95a':'#ffffff',r:2.4});}fxs.push({k:'wave',x:g.x,y:g.y,R:160,life:0.5,max:0.5,c:'255,210,110'});return;}
@@ -5789,7 +6201,7 @@ function render(t){
  const now=nowMs();canopyT=t;
  let fx=cam.x,fy=cam.y;
  if(me&&(screen==='playing'||screen==='over')){
-  let tg=me;if(me.dead){const m=inGameRemotes().find(r=>!r.d);if(m)tg=m;}
+  let tg=me;if(me.dead){const m=_specTarget();if(m)tg=m;if(me.arr){const ma=enemies.get(me.arr);if(ma)tg=ma;}}
   cam.x+=(tg.x-cam.x)*0.2;cam.y+=(tg.y-cam.y)*0.2;
  }
  const vw=W/ZOOM/2,vh=H/ZOOM/2,L=cam.x-vw,T=cam.y-vh,R=cam.x+vw,B=cam.y+vh;
@@ -5802,7 +6214,9 @@ function render(t){
   const a=Math.min(1,p.life/0.4);const g=X.createRadialGradient(p.x,p.y,2,p.x,p.y,p.R);g.addColorStop(0,`rgba(255,190,80,${0.55*a})`);g.addColorStop(0.6,`rgba(240,90,30,${0.35*a})`);g.addColorStop(1,'rgba(180,30,20,0)');X.fillStyle=g;X.beginPath();X.arc(p.x,p.y,p.R*(0.95+Math.sin(t*14+p.x)*0.05),0,TAU);X.fill();}
  // auras
  const owners=[];if(me&&!me.dead&&(screen==='playing'||screen==='over'))owners.push(me);for(const r of remotes.values())if(r.inGame&&!r.d)owners.push(r);
- for(const o of owners)for(const w of o.weapons){if(w.id==='aura')drawPerfume(o,w,t);else if(w.id==='smrad')drawStink(o,w,t);}
+ try{_drawPeeSpots(t);}catch(_e){}
+ for(const o of owners)for(const w of o.weapons){if(w.id==='aura')drawPerfume(o,w,t);else if(w.id==='smrad')drawStink(o,w,t);else if(w.id==='pisanje')_drawPisanje(o,w,t);else if(w.id==='kljucanje')_drawInhale(o,w,t);}
+ try{_drawSmoke(t);}catch(_e){}
  // gems
  for(const g of gems.values()){if(g.mine||g.x<L-20||g.x>R+20||g.y<T-20||g.y>B+20)continue;drawGem(g,t);}
  drawTram(t);
@@ -5821,7 +6235,7 @@ function render(t){
  for(const _rr of remotes.values()){if(_rr.cr&&_rr.inGame&&nowMs()-_rr.crAt<1500){const _dq=(nowMs()-_rr.crAt)/1000,_cy=_rr.cr[1]+_rr.cr[3]*_dq;items.push([_cy,7,{x:_rr.cr[0]+_rr.cr[2]*_dq,y:_cy,vx:_rr.cr[2],vy:_rr.cr[3],ph:performance.now()/1000*30,box:null,dl:0}]);}}
  if(_CROW&&screen==='playing')items.push([_CROW.y+99999,8,_CROW]);
  items.sort((a,b)=>a[0]-b[0]);
- for(const it of items){if(it[1]===0){_eGlow(it[2]);drawEnemy(it[2],t,now);bleedFx(it[2],t,now);burnFx(it[2],t,now);}else if(it[1]===1)drawPlayer(it[2],t,false);else if(it[1]===2)drawPlayer(it[2],t,true);else if(it[1]===4)drawMinion(it[2],t);else if(it[1]===5)drawCrit(it[2],t);else if(it[1]===6)drawBin(it[2],t);else if(it[1]===7)drawCourier(it[2],t);else if(it[1]===8)drawCrow(it[2],t);else drawProp(it[2],t);}
+ for(const it of items){if(it[1]===0){_drawEn(it[2],t,now);bleedFx(it[2],t,now);burnFx(it[2],t,now);}else if(it[1]===1)drawPlayer(it[2],t,false);else if(it[1]===2)drawPlayer(it[2],t,true);else if(it[1]===4)drawMinion(it[2],t);else if(it[1]===5)drawCrit(it[2],t);else if(it[1]===6)drawBin(it[2],t);else if(it[1]===7)drawCourier(it[2],t);else if(it[1]===8)drawCrow(it[2],t);else drawProp(it[2],t);}
  drawSays();
  // daggers
  for(const o of owners)for(const w of o.weapons)if(w.id==='bodezi'&&w.n){for(let i=0;i<w.n;i++){const a=w.a+i/w.n*TAU;drawDagger(o.x+Math.cos(a)*w.R,o.y+Math.sin(a)*w.R,a+Math.PI/2);}}
@@ -5850,7 +6264,7 @@ function render(t){
   else if(f.k==='zap'){X.strokeStyle=`rgba(210,232,255,${a})`;X.lineWidth=3;X.beginPath();let x=f.x,y=f.y-420;X.moveTo(x,y);for(let i=1;i<=8;i++){y+=420/8;x=f.x+(i<8?Math.sin(f.seed+i*7.3)*18:0);X.lineTo(x,y);}X.stroke();const g=X.createRadialGradient(f.x,f.y,2,f.x,f.y,f.R);g.addColorStop(0,`rgba(230,242,255,${0.9*a})`);g.addColorStop(1,'rgba(120,170,255,0)');X.fillStyle=g;X.beginPath();X.arc(f.x,f.y,f.R,0,TAU);X.fill();}
  }
  if(me&&me.shieldT>0&&!me.dead){const a=Math.min(1,me.shieldT)*(0.55+0.15*Math.sin(t*8));X.fillStyle=`rgba(120,190,255,${a*0.18})`;X.strokeStyle=`rgba(170,215,255,${a*0.9})`;X.lineWidth=2;X.beginPath();X.arc(me.x,me.y-10,30,0,TAU);X.fill();X.stroke();}
- for(const q of eprojs){if(q.bag){drawBag(q);continue;}glow(q.x,q.y,20,'rgba(110,190,255,.5)');X.strokeStyle='#d8f0ff';X.lineWidth=1.6;X.beginPath();X.moveTo(q.x-6,q.y);for(let k=1;k<=4;k++)X.lineTo(q.x-6+k*3,q.y+((k%2)?-3:3));X.stroke();X.fillStyle='#ffffff';X.beginPath();X.arc(q.x,q.y,2.4,0,TAU);X.fill();}
+ try{_drawBottles(t);}catch(_e){}for(const q of eprojs){if(q.bag){drawBag(q);continue;}if(q.paper){_drawPaper(q);continue;}glow(q.x,q.y,20,'rgba(110,190,255,.5)');X.strokeStyle='#d8f0ff';X.lineWidth=1.6;X.beginPath();X.moveTo(q.x-6,q.y);for(let k=1;k<=4;k++)X.lineTo(q.x-6+k*3,q.y+((k%2)?-3:3));X.stroke();X.fillStyle='#ffffff';X.beginPath();X.arc(q.x,q.y,2.4,0,TAU);X.fill();}
  {const beams=[];if(me&&me.mt&&remotes.get(me.mt))beams.push([me,remotes.get(me.mt)]);if(me&&me.mm)for(const _id of me.mm)if(_id!==me.mt&&remotes.get(_id))beams.push([me,remotes.get(_id)]);for(const _r of remotes.values())if(_r.inGame&&_r.mm)for(const _id of _r.mm){if(_id===_r.mt)continue;const _tg=_id===myPeer?me:remotes.get(_id);if(_tg)beams.push([_r,_tg]);}for(const r of remotes.values()){if(!r.inGame||!r.mt)continue;const tg=r.mt===myPeer?me:remotes.get(r.mt);if(tg)beams.push([r,tg]);}
   for(const[a,b] of beams){X.strokeStyle='rgba(120,255,170,.35)';X.lineWidth=8;X.beginPath();X.moveTo(a.x,a.y-10);X.lineTo(b.x,b.y-10);X.stroke();X.strokeStyle='rgba(200,255,220,.9)';X.lineWidth=2;X.stroke();const f=(t*1.6)%1;X.fillStyle='#d9ffe6';X.beginPath();X.arc(a.x+(b.x-a.x)*f,a.y-10+(b.y-a.y)*f,3,0,TAU);X.fill();}}
  try{drawSqLamps(L,T,R,B);drawStreetLamps(L,T,R,B);}catch(e){console.error('lamps',e);}drawCanopyLayer(L,T,R,B);drawParallax(L,T,R,B);drawSilh(L,T,R,B,t);
@@ -5875,6 +6289,7 @@ function render(t){
  if(screen==='playing'&&me){const marks=[];for(const e of enemies.values())if(ET[e.type].boss&&!e.dying)marks.push([e.x,e.y,'#ff4a5a','!']);for(const g of gems.values()){if((g.v===-2||g.v===-5)&&!g.mine)marks.push([g.x,g.y,'#ffb84a','★']);else if(g.v===-3)marks.push([g.x,g.y,'#8fd0ff','▣']);else if(g.v===-4)marks.push([g.x,g.y,'#ffffff','•']);}
   const pad=34;for(const[wx,wy,col,ic] of marks){const sx=W/2+(wx-cam.x)*ZOOM,sy=H/2+(wy-cam.y)*ZOOM;if(sx>0&&sx<W&&sy>0&&sy<H)continue;const dx=sx-W/2,dy=sy-H/2,k=Math.min((W/2-pad)/Math.abs(dx||1e-6),(H/2-pad-SAFE_T*0.5)/Math.abs(dy||1e-6));const px=W/2+dx*k,py=H/2+dy*k,a=Math.atan2(dy,dx);
    X.save();X.translate(px,py);X.globalAlpha=0.6+0.4*Math.abs(Math.sin(t*4));X.fillStyle='rgba(10,12,20,.75)';X.beginPath();X.arc(0,0,14,0,TAU);X.fill();X.fillStyle=col;X.rotate(a);X.beginPath();X.moveTo(22,0);X.lineTo(13,-7);X.lineTo(13,7);X.closePath();X.fill();X.rotate(-a);X.font='800 13px "Manrope",sans-serif';X.textAlign='center';X.textBaseline='middle';X.fillText(ic,0,1);X.restore();}X.globalAlpha=1;X.textBaseline='alphabetic';}
+ try{_hudTop(t);}catch(_e){}
  if(screen==='playing'||screen==='over')drawHUD(t);
 }
 function drawGem(g,t){
@@ -5896,7 +6311,7 @@ function drawGem(g,t){
  X.restore();
 }
 function drawDagger(x,y,a){X.save();X.translate(x,y);X.rotate(a*2);X.fillStyle='rgba(0,0,0,.3)';X.beginPath();X.ellipse(2,9,7,2.5,0,0,TAU);X.fill();X.fillStyle='#f4f4f2';X.beginPath();X.arc(0,0,8,0,TAU);X.fill();X.fillStyle='#1b1b1f';X.beginPath();for(let i=0;i<5;i++){const b=i/5*TAU-Math.PI/2;X.lineTo(Math.cos(b)*3,Math.sin(b)*3);}X.closePath();X.fill();for(let i=0;i<5;i++){const b=i/5*TAU+Math.PI/2;X.beginPath();X.arc(Math.cos(b)*7,Math.sin(b)*7,2.2,0,TAU);X.fill();}X.strokeStyle='rgba(0,0,0,.25)';X.lineWidth=1;X.beginPath();X.arc(0,0,8,0,TAU);X.stroke();X.restore();}
-function drawBag(q){X.save();X.translate(q.x,q.y);X.fillStyle='rgba(0,0,0,.3)';X.beginPath();X.ellipse(3,12,11,4,0,0,TAU);X.fill();X.rotate(q.rot||0);X.fillStyle='#17181d';X.beginPath();X.ellipse(0,1.5,11,9.5,0,0,TAU);X.fill();X.fillStyle='#2b2e37';X.beginPath();X.ellipse(-3,-1,5.5,4,-0.5,0,TAU);X.fill();X.strokeStyle='#0c0d10';X.lineWidth=1.3;X.beginPath();X.moveTo(-6,3);X.lineTo(-1,6);X.moveTo(3,-4);X.lineTo(6,2);X.stroke();X.fillStyle='#17181d';X.beginPath();X.moveTo(-3,-8);X.lineTo(3,-8);X.lineTo(1.5,-12);X.lineTo(-1.5,-12);X.closePath();X.fill();X.fillStyle='#8a8f98';X.fillRect(-3.4,-9.6,6.8,1.8);X.restore();}
+function drawBag(q){try{_bagHi(q);}catch(_e){}X.save();X.translate(q.x,q.y);X.scale(q.sz||1,q.sz||1);X.fillStyle='rgba(0,0,0,.3)';X.beginPath();X.ellipse(3,12,11,4,0,0,TAU);X.fill();X.rotate(q.rot||0);X.fillStyle='#17181d';X.beginPath();X.ellipse(0,1.5,11,9.5,0,0,TAU);X.fill();X.fillStyle='#2b2e37';X.beginPath();X.ellipse(-3,-1,5.5,4,-0.5,0,TAU);X.fill();X.strokeStyle='#0c0d10';X.lineWidth=1.3;X.beginPath();X.moveTo(-6,3);X.lineTo(-1,6);X.moveTo(3,-4);X.lineTo(6,2);X.stroke();X.fillStyle='#17181d';X.beginPath();X.moveTo(-3,-8);X.lineTo(3,-8);X.lineTo(1.5,-12);X.lineTo(-1.5,-12);X.closePath();X.fill();X.fillStyle='#8a8f98';X.fillRect(-3.4,-9.6,6.8,1.8);X.restore();}
 function drawEnemy(e,t,now){
  const T=ET[e.type],x=e.x,y=e.y,r=T.r;
  let al=1;if(e.dying)al=Math.max(0,1-(now-e.dying)/300);if(al<=0)return;
@@ -5907,7 +6322,7 @@ function drawEnemy(e,t,now){
  // small chibi person: legs, body, arms, head; returns head centre
  const person=(o)=>{const k=r/13,lean=o.lean||0,hx=x+lean*k*4,hy=y-r*0.78+(o.bounce||0);
    const ek=Math.min(k,1.35);const st=Math.sin(t*(o.walk||10)+e.ph)*2.2*k;const OL='rgba(10,8,14,.5)';
-   const sh=(x0,y0,w,h,rad,col)=>{X.fillStyle=col;X.beginPath();X.roundRect(x0,y0,w,h,rad);X.fill();X.fillStyle='rgba(0,0,0,.2)';X.beginPath();X.roundRect(x0+w*0.62,y0,w*0.38,h,[0,rad,rad,0]);X.fill();X.fillStyle='rgba(255,255,255,.14)';X.fillRect(x0+w*0.08,y0+h*0.1,w*0.14,h*0.7);X.strokeStyle=OL;X.lineWidth=0.5;X.beginPath();X.roundRect(x0,y0,w,h,rad);X.stroke();};
+   const sh=(x0,y0,w,h,rad,col)=>{if(_LODE){X.fillStyle=col;X.fillRect(x0,y0,w,h);return;}X.fillStyle=col;X.beginPath();X.roundRect(x0,y0,w,h,rad);X.fill();X.fillStyle='rgba(0,0,0,.2)';X.beginPath();X.roundRect(x0+w*0.62,y0,w*0.38,h,[0,rad,rad,0]);X.fill();X.fillStyle='rgba(255,255,255,.14)';X.fillRect(x0+w*0.08,y0+h*0.1,w*0.14,h*0.7);X.strokeStyle=OL;X.lineWidth=0.5;X.beginPath();X.roundRect(x0,y0,w,h,rad);X.stroke();};
    sh(x-4.5*k,y+r*0.25,3.6*k,r*0.55+st*0.3,1.2*k,o.legs);sh(x+0.9*k,y+r*0.25,3.6*k,r*0.55-st*0.3,1.2*k,o.legs);
    const shc=o.shoes||'#1a1a1f';sh(x-5.5*k,y+r*0.75+st*0.3,5*k,2.4*k,1.1*k,shc);sh(x+0.5*k,y+r*0.75-st*0.3,5*k,2.4*k,1.1*k,shc);
    X.fillStyle='rgba(255,255,255,.28)';X.fillRect(x-5.2*k,y+r*0.75+st*0.3+1.8*k,4.4*k,0.5*k);X.fillRect(x+0.8*k,y+r*0.75-st*0.3+1.8*k,4.4*k,0.5*k);
@@ -5969,7 +6384,7 @@ function drawEnemy(e,t,now){
   case 5:{ // Marica: policijski kombi
    const L=r*3.0,Wd=r*1.45,fl=Math.sin(t*12)>0,ang=e.ang===undefined?(dir<0?Math.PI:0):e.ang,ca=Math.cos(ang),sa=Math.sin(ang);
    glow(x+ca*L*0.18,y+sa*L*0.18,120,fl?'rgba(255,40,60,.35)':'rgba(40,110,255,.35)');
-   if(!window._silSh){const[sx,sy,ln]=shadowOff(x,y,r);X.save();X.translate(x+sx*1.5+3,y+Wd*0.16+7+sy);X.rotate(ang);X.scale(1+(ln-1)*0.6,1);X.fillStyle='rgba(0,0,0,.34)';X.beginPath();X.roundRect(-L/2+2,-Wd/2+3,L-4,Wd-2,10);X.fill();X.restore();}
+   {const[sx,sy,ln]=shadowOff(x,y,r);X.save();X.translate(x+sx*1.5+3,y+Wd*0.16+7+sy);X.rotate(ang);X.scale(1+(ln-1)*0.6,1);X.fillStyle='rgba(0,0,0,.34)';X.beginPath();X.roundRect(-L/2+2,-Wd/2+3,L-4,Wd-2,10);X.fill();X.restore();}
    X.save();X.translate(x,y);X.rotate(ang);
    X.fillStyle='#111';for(const[wx,wy] of[[-L*0.32,-Wd/2],[L*0.3,-Wd/2],[-L*0.32,Wd/2-6],[L*0.3,Wd/2-6]])X.fillRect(wx-10,wy-2,20,8);
    X.fillStyle='#eef1f5';X.beginPath();X.roundRect(-L/2,-Wd/2,L,Wd,[6,14,14,6]);X.fill();
@@ -5982,6 +6397,8 @@ function drawEnemy(e,t,now){
    X.fillStyle=fl?'#ff2a3c':'#5a1520';X.fillRect(L*0.19,-Wd*0.42,L*0.07,Wd*0.38);X.fillStyle=fl?'#1a3a7a':'#2a6bff';X.fillRect(L*0.19,Wd*0.04,L*0.07,Wd*0.38);
    X.fillStyle='#fff3c4';X.fillRect(L/2-4,-Wd*0.42,4,Wd*0.2);X.fillRect(L/2-4,Wd*0.22,4,Wd*0.2);glow(L/2+28,0,44,'rgba(255,240,190,.25)');
    X.fillStyle='#ffffff';X.font=`800 ${Math.round(r*0.3)}px "Manrope",sans-serif`;X.textAlign='center';X.save();X.translate(-L*0.12,Wd*0.25);if(ca<0)X.rotate(Math.PI);X.fillText('POLICIJA',0,0);X.restore();X.restore();break;}
+  case 11:{_drawRobo(e,x,y,r,t);break;}
+  case 12:case 13:case 14:{_birDraw(e,x,y,r,t,dir,person);break;}
   case 10:{ // Ministar: odijelo, kravata i vreća smeća
    const wd=e.bagPhase===1?clamp((e.wind||0)/0.9,0,1):0,aA=0.25+wd*2.7,lean=-wd*0.5;
    const[hx,hy,k]=person({legs:'#1a202c',body:'#2b3345',sleeve:'#2b3345',skin:'#e2b99a',walk:4,armA:aA,lean});
@@ -6001,7 +6418,7 @@ function drawEnemy(e,t,now){
     X.fillStyle='#5f5650';X.beginPath();X.ellipse(x+dir*r*0.95,y-r*0.05,r*0.55,r*0.42,0,0,TAU);X.fill();X.fillStyle='#e3a8a8';X.beginPath();X.arc(x+dir*r*0.7,y-r*0.55,r*0.25,0,TAU);X.fill();X.fillStyle='#d98a8a';X.beginPath();X.arc(x+dir*r*1.45,y-r*0.02,1.6,0,TAU);X.fill();X.fillStyle='#111';X.fillRect(x+dir*r*1.05-1,y-r*0.25,1.8,1.8);break;}
    const fl=Math.sin(t*26+e.ph);X.fillStyle='#8d93a3';X.beginPath();X.ellipse(x,y,r*0.9,r*0.6,0,0,TAU);X.fill();X.fillStyle='#6e7484';X.beginPath();X.moveTo(x-2,y-1);X.lineTo(x-r*1.8,y-3-fl*4);X.lineTo(x-r*0.6,y+3);X.closePath();X.moveTo(x+2,y-1);X.lineTo(x+r*1.8,y-3-fl*4);X.lineTo(x+r*0.6,y+3);X.closePath();X.fill();X.fillStyle='#4f6a6a';X.beginPath();X.arc(x+dir*r*0.7,y-r*0.4,r*0.45,0,TAU);X.fill();X.fillStyle='#e0903a';X.fillRect(x+dir*r*1.05-1,y-r*0.45,dir*3,2);X.fillStyle='#c22b2b';X.fillRect(x+dir*r*0.75,y-r*0.55,1.6,1.6);break;}
   case 7:{ // Policajac s paralizatorom
-   const[hx,hy,k]=person({legs:'#1d2a4a',body:'#22345e',skin:'#e8b996',walk:8,armA:-1.3});
+   const _sp=_spPol(e);const[hx,hy,k]=person({legs:_sp?'#14161b':'#1d2a4a',body:_sp?'#1c1f27':'#22345e',skin:'#e8b996',walk:8,armA:-1.3});if(_sp){_drawSpecPol(x,y,r,k,hx,hy,dir);break;}
    X.fillStyle='#c8f03c';X.fillRect(x-7*k,y-r*0.42,14*k,r*0.5);X.fillStyle='#e8e8ec';X.fillRect(x-7*k,y-r*0.2,14*k,1.6*k);X.fillStyle='#22345e';X.font=`800 ${Math.round(r*0.24)}px "Manrope",sans-serif`;X.textAlign='center';X.fillText('POLICIJA',x,y-r*0.24);
    X.fillStyle='#1a2747';X.beginPath();X.ellipse(hx,hy-r*0.25,r*0.48,r*0.2,0,0,TAU);X.fill();X.fillRect(hx-r*0.36,hy-r*0.55,r*0.72,r*0.32);X.fillStyle='#e0b44a';X.fillRect(hx-1.6*k,hy-r*0.46,3.2*k,3.2*k);
    const gx=x+dir*r*1.05,gy=y-r*0.75;X.fillStyle='#e3d036';X.fillRect(gx-3*k,gy-2*k,6*k,4*k);glow(gx+dir*4,gy,12,'rgba(120,200,255,.55)');break;}
@@ -6016,7 +6433,7 @@ function drawEnemy(e,t,now){
    const sx=x+dir*r*0.75;X.fillStyle='rgba(190,215,235,.38)';X.beginPath();X.roundRect(sx-r*0.22,y-r*1.05,r*0.44,r*1.75,4);X.fill();X.strokeStyle='rgba(230,240,250,.8)';X.lineWidth=1.4;X.stroke();
    X.save();X.translate(sx,y-r*0.15);X.rotate(-Math.PI/2);X.fillStyle='#ffffff';X.font=`800 ${Math.round(r*0.24)}px "Manrope",sans-serif`;X.textAlign='center';X.fillText('POLICIJA',0,3);X.restore();break;}
  }
- if(e.flash>0){X.globalAlpha=al*Math.min(1,e.flash*6)*0.7;X.fillStyle='#fff';X.beginPath();X.arc(x,y-r*0.2,r*0.95,0,TAU);X.fill();}
+ if(e.flash>0){X.globalAlpha=al*Math.min(1,e.flash*6)*(e.fr?0.38:0.7);X.fillStyle=e.fr?'#ff3a3a':'#fff';X.beginPath();X.arc(x,y-r*0.2,r*0.95,0,TAU);X.fill();}
  X.restore();X.globalAlpha=1;
  if(e.type>=4&&e.hp<e.mhp&&!e.dying){const w=r*2*VS;X.fillStyle='rgba(0,0,0,.6)';X.fillRect(x-w/2,y-r*1.55*VS,w,4);X.fillStyle='#e0344f';X.fillRect(x-w/2,y-r*1.55*VS,w*clamp(e.hp/e.mhp,0,1),4);}
  if(ET[e.type].boss){X.font='600 15px "Unbounded",sans-serif';X.textAlign='center';X.lineWidth=3;X.lineJoin='round';X.strokeStyle='rgba(8,10,18,.8)';X.strokeText(T.n,x,y-r*1.75);X.fillStyle='#ffc46b';X.fillText(T.n,x,y-r*1.75);}
@@ -6094,7 +6511,7 @@ function panelFill(x,y,w,h,r){rrect(x,y,w,h,r);
 function bar(x,y,w,h,f,c0,c1){rrect(x,y,w,h,h/2);X.fillStyle='rgba(255,255,255,.10)';X.fill();if(f>0){const g=X.createLinearGradient(x,0,x+w,0);g.addColorStop(0,c0);g.addColorStop(1,c1);rrect(x,y,Math.max(h,w*clamp(f,0,1)),h,h/2);X.fillStyle=g;X.fill();}}
 function portrait(c,cx,cy,r,t){X.save();X.beginPath();X.arc(cx,cy,r,0,TAU);X.fillStyle=(CH[c]||CHARS[0]).tint;X.fill();X.clip();drawHero(c,cx,cy+r*0.62,t,false,1,r/17,1);X.restore();X.strokeStyle='rgba(255,255,255,.18)';X.lineWidth=1;X.beginPath();X.arc(cx,cy,r,0,TAU);X.stroke();}
 const UIF='"Manrope",system-ui,sans-serif',UID='"Unbounded","Manrope",sans-serif';
-let _hudF=0;function drawHUD(t){if(G.t>=1500&&screen==='playing'&&!charOpen('crnomerec')){try{store.set('ns-unl-crnomerec','1');banner('Otključan lik: Beskućnik sa Črnkasa!');}catch(e){}}if((_hudF++%5)===0||!_bsC)_hudSnap();drawPljHUD();
+let _hudF=0;function drawHUD(t){if(G.t>=1500&&screen==='playing'&&!charOpen('crnomerec')){try{store.set('ns-unl-crnomerec','1');banner('Otključan lik: Beskućnik sa Črnkasa!');}catch(e){}}if((_hudF++%30)===0||!_bsC)_hudSnap();drawPljHUD();
  const top=SAFE_T+12,m=12;
  // player card
  if(me){let pillW;{X.font=`600 20px ${UID}`;const tw0=X.measureText(fmtTime(G.t)).width;X.font=`800 14px ${UIF}`;const kw0=X.measureText(String(G.k)).width;pillW=tw0+kw0+70;}
@@ -6136,8 +6553,8 @@ let _hudF=0;function drawHUD(t){if(G.t>=1500&&screen==='playing'&&!charOpen('crn
   const a=Math.atan2(sy-H/2,sx-W/2);const mm=30;const ex=clamp(W/2+Math.cos(a)*W,mm,W-mm),ey=clamp(H/2+Math.sin(a)*H,top+mm+110,H-mm);
   portrait(r.c,ex,ey,13,t);X.save();X.translate(ex,ey);X.rotate(a);X.fillStyle='#4a8dff';X.beginPath();X.moveTo(22,0);X.lineTo(15,-5);X.lineTo(15,5);X.closePath();X.fill();X.restore();}
  // death card
- if(me&&me.dead&&screen==='playing'){const w=Math.min(320,W-40),h=96,x=W/2-w/2,y=H/2-h/2;panelFill(x,y,w,h,20);X.textAlign='center';X.font=`700 22px ${UID}`;X.fillStyle='#fff';X.fillText('Pao si',W/2,y+40);
-  const hasMate=inGameRemotes().some(r=>!r.d);X.font=`600 14px ${UIF}`;X.fillStyle='#c9cfdd';X.fillText(hasMate?'Ustaješ za '+Math.max(0,Math.ceil(me.respawn))+' s':'Čekaš da te družina podigne',W/2,y+68);}
+ if(me&&me.dead&&screen==='playing'){const w=Math.min(320,W-40),h=96,x=W/2-w/2,y=me.arr?H*0.2:H/2-h/2;panelFill(x,y,w,h,20);X.textAlign='center';X.font=`700 22px ${UID}`;X.fillStyle='#fff';X.fillText(me.arr?'🚔 Priveden si':'Pao si',W/2,y+40);
+  const hasMate=inGameRemotes().some(r=>!r.d);X.font=`600 14px ${UIF}`;X.fillStyle='#c9cfdd';X.fillText(me.arr?'Čekaj da prijatelji poraze maricu':hasMate?'Ustaješ za '+Math.max(0,Math.ceil(me.respawn))+' s':'Čekaš da te družina podigne',W/2,y+68);}
  // minimap
  if(minimap&&me){const mw=Math.min(180,W*0.32),mh=mw*minimap.height/minimap.width,mx=m,my=H-mh-m-(parseFloat(getComputedStyle(document.documentElement).paddingBottom)||0);
   const MZ=1.5,vww=(MAXX-MINX)/MZ,vhh=(MAXY-MINY)/MZ,vx0=clamp(me.x/SC-vww/2,MINX,MAXX-vww),vy0=clamp(me.y/SC-vhh/2,MINY,MAXY-vhh);
@@ -6189,7 +6606,7 @@ function net(dt){
 function sendGamePresence(){
  if(!gr)return;
  const p={n:nick,c:charId,h:isHost?1:0,hz:(isHost&&paused)?1:0,g:isHost?{st:G.st,t:Math.round(G.t*10)/10,ep:G.ep,k:G.k,ti:roomTitle,gh:GEO_HASH,tr:G.tr?[G.tr.r,Math.round(G.tr.t0*10)/10,Math.round(G.tr.s0)]:null}:null};
- if(me&&(screen==='playing'||screen==='over')){Object.assign(p,{ep:myEp,x:Math.round(me.x),y:Math.round(me.y),fx:r2(me.fx),fy:r2(me.fy),hp:Math.round(me.hp),mh:mhp(me),lv:me.lv,d:me.dead?1:0,w:me.weapons.map(w=>[w.id,w.lvl]),s:[r2(me.mightM),r2(me.areaM),r2(me.cdM),me.extra],sp:[r2(me.healRate||0),r2(me.buffDmg||0),me.revAura||0],mt:me.mt||null,kl:me.kills||0,dd:Math.round(me.dmgDealt||0),mn:[me.dogs||0,me.cat?1:0],um:me.umb||0,kt:me.kt>0?1:0,cr:_COUR?[Math.round(_COUR.x),Math.round(_COUR.y),Math.round(_COUR.vx),Math.round(_COUR.vy)]:null,hg:[me.hgN||0,me.hgT||''],mm:me.mm||null,sy:[me.sayN||0,me.sayI||0],gx:Math.round(me.gemSum||0),cp:me.catPulse||0});const hp0=pools.find(q=>q.k==='heal'&&q.o===me);if(hp0)p.hc=[Math.round(hp0.x),Math.round(hp0.y),Math.round(hp0.life*10)/10];}
+ if(me&&(screen==='playing'||screen==='over')){Object.assign(p,{ep:myEp,x:Math.round(me.x),y:Math.round(me.y),fx:r2(me.fx),fy:r2(me.fy),hp:Math.round(me.hp),mh:mhp(me),lv:me.lv,d:me.dead?1:0,ar:me.arr||0,w:me.weapons.map(w=>[w.id,w.lvl]),s:[r2(me.mightM),r2(me.areaM),r2(me.cdM),me.extra],sp:[r2(me.healRate||0),r2(me.buffDmg||0),me.revAura||0],mt:me.mt||null,kl:me.kills||0,dd:Math.round(me.dmgDealt||0),mn:[me.dogs||0,me.cat?1:0],um:me.umb||0,kt:me.kt>0?1:0,cr:_COUR?[Math.round(_COUR.x),Math.round(_COUR.y),Math.round(_COUR.vx),Math.round(_COUR.vy)]:null,hg:[me.hgN||0,me.hgT||''],mm:me.mm||null,sy:[me.sayN||0,me.sayI||0],gx:Math.round(me.gemSum||0),cp:me.catPulse||0});const hp0=pools.find(q=>q.k==='heal'&&q.o===me);if(hp0)p.hc=[Math.round(hp0.x),Math.round(hp0.y),Math.round(hp0.life*10)/10];}
  else Object.assign(p,{ep:null,x:null,y:null,fx:null,fy:null,hp:null,mh:null,lv:null,d:null,w:null,s:null,sp:null,mt:null});
  gr.presence(p).catch(()=>{});
 }
@@ -6211,7 +6628,7 @@ function upsert(a,spawn){
   else{e.ls=now;const dx=x-e.x,dy=y-e.y;if(dx*dx+dy*dy>220*220){e.x=x;e.y=y;e.cx=e.cy=0;}else{e.cx=dx;e.cy=dy;}
    if(e.dying){if(now-e.dying>1200&&hp>0){e.dying=0;e.hp=hp;}}else e.hp=Math.min(e.hp,hp);}
  }
- if(boss){banner(boss===10?'Stigao je Ministar!':'Stigla je Marica!');bossEntrance();SFX.play('siren');}
+ if(boss&&boss<13){banner(boss===10?'Stigao je Ministar!':boss===12?'Stigla je Birokracija!':boss===11?'Stigao je Robotaxi!':'Stigla je Marica!');bossEntrance();SFX.play('siren');}
 }
 function onKill(m){
  if(isHost||m.sameTab||!Array.isArray(m.data)||(screen!=='playing'&&screen!=='over'))return;const a=m.data;
@@ -6273,7 +6690,7 @@ function onGamePeers(){
 }
 function becomeHost(){
  isHost=true;hostPeer=myPeer;let mx=HS.nid;for(const id of enemies.keys())mx=Math.max(mx,id);for(const id of gems.keys())mx=Math.max(mx,id);
- HS.nid=mx+1000;HS.spawnT=0;HS.nextWave=G.t+40;HS.nextBoss=(Math.floor(G.t/180)+1)*180;HS.nextMin=(Math.floor(G.t/1500)+1)*1500;HS.nextChest=G.t+40;HS.allDeadT=0;HS.nextTram=G.t+20;
+ HS.nid=mx+1000;HS.spawnT=0;HS.nextWave=G.t+40;HS.nextBoss=(Math.floor(G.t/180)+1)*180;HS.nextMin=G.t<1500?1500:1500+(Math.floor((G.t-1500)/600)+1)*600;HS.nextChest=G.t+40;HS.allDeadT=0;HS.nextBir=G.t<1920?1920:1920+(Math.floor((G.t-1920)/900)+1)*900;HS.nextTram=G.t+20;
  if(screen==='room')G.st='waiting';
  sendGamePresence();sendLobbyPresence();renderWaiting();if(screen==='over')refreshOverButtons();
  toast('Sada ti vodiš sobu.');
@@ -6314,7 +6731,7 @@ function renderChars(){
  for(const c of CHARS){const b=document.createElement('button');b.className='ch';b.setAttribute('role','radio');b.setAttribute('aria-checked',String(c.id===charId));
   const por=document.createElement('span');por.className='por';por.style.background=c.tint;por.appendChild(miniHero(c.id,60));
   const n=document.createElement('b');n.textContent=c.name;const s=document.createElement('small');s.textContent=c.role;if(!charOpen(c.id)){b.style.opacity='.55';por.style.filter='grayscale(1) brightness(.6)';s.textContent=lockTxt(c.id);}b.append(por,n,s);
-  b.addEventListener('click',()=>{if(!charOpen(c.id)){toast(c.id==='prehik'?('Zaključano: pobij ukupno 30 000 neprijatelja (imaš '+_tkGet()+').'):'Zaključano: preživi jednu rundu dulju od 25 minuta.','banner');return;}charId=c.id;store.set('ns-char',charId);renderChars();});box.appendChild(b);}
+  b.addEventListener('click',()=>{if(!charOpen(c.id)){toast(_lockMsg(c.id),'banner');return;}charId=c.id;store.set('ns-char',charId);renderChars();});box.appendChild(b);}
  const C=CH[charId];const info=$('#charInfo');info.textContent='';
  const wi=document.createElement('span');wi.className='wi';{const im=document.createElement('img');im.src=weaponIcon(C.weapon).toDataURL();im.alt='';im.width=34;im.height=34;wi.appendChild(im);}
  const a=document.createElement('b');a.textContent=`${C.name}, ${C.role.charAt(0).toLowerCase()+C.role.slice(1)}`;

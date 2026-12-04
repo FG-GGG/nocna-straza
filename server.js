@@ -3,12 +3,29 @@ const http=require('http'),fs=require('fs'),path=require('path');
 const {WebSocketServer}=require('ws');
 const PORT=process.env.PORT||3000,MAXP=12,MAXMSG=262144;
 const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css','.png':'image/png','.jpg':'image/jpeg','.ico':'image/x-icon','.json':'application/json'};
+const zlib=require('zlib'),crypto=require('crypto');
+const FILES=['/index.html','/multi.js','/geo-zagreb-centar.js','/imagery-zagreb-centar.js','/imagery-zagreb-centar.jpg'];
+// datoteke se komprimiraju jednom (brotli + gzip) i drže u memoriji; ETag omogućuje 304 pri ponovnom učitavanju
+const cache=new Map();
+function load(u,mt){const c=cache.get(u);if(c&&c.mt===mt)return c.p;
+  const p=new Promise((ok,no)=>fs.readFile(path.join(__dirname,u),(e,b)=>{if(e)return no(e);
+    const etag='"'+crypto.createHash('md5').update(b).digest('hex').slice(0,16)+'"';
+    if(!/\.(html|js|json|css)$/.test(u))return ok({raw:b,etag});
+    zlib.brotliCompress(b,{params:{[zlib.constants.BROTLI_PARAM_QUALITY]:9,[zlib.constants.BROTLI_PARAM_SIZE_HINT]:b.length}},(e1,br)=>{
+      zlib.gzip(b,{level:9},(e2,gz)=>ok({raw:b,br:e1?null:br,gz:e2?null:gz,etag}));});}));
+  cache.set(u,{mt,p});p.catch(()=>cache.delete(u));return p;}
 const srv=http.createServer((req,res)=>{
   let u=decodeURIComponent((req.url||'/').split('?')[0]);if(u==='/')u='/index.html';
   if(u==='/healthz'){res.end('ok');return;}
-  if(!['/index.html','/multi.js','/geo-zagreb-centar.js','/imagery-zagreb-centar.js','/imagery-zagreb-centar.jpg'].includes(u)){res.statusCode=404;res.end('not found');return;}
-  fs.readFile(path.join(__dirname,u),(e,b)=>{if(e){res.statusCode=404;res.end('not found');return;}
-    res.setHeader('Content-Type',MIME[path.extname(u)]||'application/octet-stream');res.setHeader('Cache-Control','no-cache');res.end(b);});
+  if(!FILES.includes(u)){res.statusCode=404;res.end('not found');return;}
+  fs.stat(path.join(__dirname,u),(e0,st)=>{if(e0){res.statusCode=404;res.end('not found');return;}
+    load(u,st.mtimeMs).then(f=>{
+      res.setHeader('Content-Type',MIME[path.extname(u)]||'application/octet-stream');res.setHeader('Cache-Control','no-cache');res.setHeader('ETag',f.etag);res.setHeader('Vary','Accept-Encoding');
+      if(req.headers['if-none-match']===f.etag){res.statusCode=304;res.end();return;}
+      const ae=req.headers['accept-encoding']||'';let body=f.raw;
+      if(f.br&&/\bbr\b/.test(ae)){body=f.br;res.setHeader('Content-Encoding','br');}else if(f.gz&&/\bgzip\b/.test(ae)){body=f.gz;res.setHeader('Content-Encoding','gzip');}
+      res.setHeader('Content-Length',body.length);res.end(body);
+    }).catch(()=>{res.statusCode=404;res.end('not found');});});
 });
 const wss=new WebSocketServer({server:srv,maxPayload:MAXMSG,perMessageDeflate:false});
 const groups=new Map(); // name -> Map(peer -> {ws,presence})
@@ -43,4 +60,5 @@ wss.on('connection',ws=>{
   ws.on('error',()=>{});
 });
 setInterval(()=>{for(const ws of wss.clients){if(!ws.alive){ws.terminate();continue;}ws.alive=false;try{ws.ping();}catch(e){}}},20000);
+FILES.forEach(u=>fs.stat(path.join(__dirname,u),(e,st)=>{if(!e)load(u,st.mtimeMs).catch(()=>{});}));
 srv.listen(PORT,()=>console.log('Noćna straža na portu '+PORT));
